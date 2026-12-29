@@ -1,7 +1,7 @@
 # Yu-Gi-Oh! AI 策略知识库 v0.2.0 | UTF-8
 meta:
   schema_version: '1.1'
-  revision: 0.2.6
+  revision: 0.2.7
   purpose: AI 自己操作、识别敌方构筑、查展开路线、规划手坑、记录复盘
   source_priority:
   - server_referee
@@ -378,6 +378,79 @@ cards:
   notes: 锁鸟或回收资源条件影响展开。
   evidence:
   - S-MD-UC-SERVER
+- id: C-73819701
+  name: 白龙之落胤
+  code: 73819701
+  aliases:
+  - Fallen of the White Dragon
+  - 白阿
+  effects:
+    "1181115216": 手中从额外送有阿不思记述的怪兽至墓地作为成本，特招自身；该回合额外仅8星融合/同调。
+    "1181115217": 通召/特招后，从手/卡组/墓地特招艾克莉西娅。
+  notes: 规则上视为阿不思。
+  status: card_checked
+  evidence:
+  - S-MD-CORE-SERVER
+- id: C-74405783
+  name: 三英之相剑师
+  code: 74405783
+  aliases:
+  - The Three Champions of Swordsoul
+  effects:
+    "1190492528": 同调时检索/回收攻守相同4/8星魔法师。
+    "1190492529": 取对象表侧卡无效；墓地有艾克莉西娅或阿不思可再破坏。
+  notes: 白阿桥接卡尔特西娅。
+  status: card_checked
+  evidence:
+  - S-MD-CORE-SERVER
+- id: C-24915933
+  name: 赫焉龙 大木偶剧场龙
+  code: 24915933
+  aliases:
+  - Granguignol the Dusk Dragon
+  effects:
+    "398654928": 融合成功从卡组/额外送6星以上光暗怪兽入墓。
+    "398654929": 对手发动怪兽效果使怪兽特招时除外场上或墓地自身，从卡组特招教导或额外特招死狱乡。
+  notes: 可送6星暗属性骸骨恶魔。
+  status: card_checked
+  evidence:
+  - S-MD-CORE-SERVER
+- id: C-24088928
+  name: 混沌之魔王-骸骨恶魔
+  code: 24088928
+  aliases:
+  - Skull Archfiend of Chaos
+  effects:
+    "385422848": 回收墓地/表侧除外三张其他记述光暗仪式的卡，手/墓特招。
+    "385422849": 送墓诱发，手/卡组送仪式魔法作成本，检索其记述的仪式怪兽。
+  notes: 灰后已支付送墓成本。
+  status: card_checked
+  evidence:
+  - S-MD-CORE-SERVER
+- id: C-88570003
+  name: 王之仆人-黑魔术师
+  code: 88570003
+  aliases:
+  - Dark Magician, the Pharaoh's Servant
+  effects:
+    "1417120048": 展示手中魔法特招自身，可盖放记述黑魔术师魔陷。
+    "1417120049": 双方回合丢弃魔法全毁对手魔陷。
+  notes: 场/墓视为黑魔术师；②③同回合二选一。
+  status: card_checked
+  evidence:
+  - S-MD-CORE-SERVER
+- id: C-47222536
+  name: 黑魔导阵
+  code: 47222536
+  aliases:
+  - Dark Magical Circle
+  effects:
+    "755560576": 发动时看卡组顶3，选黑魔术师或记述其卡名的魔陷。
+    "755560577": 己方黑魔术师通召/特招时取对象除外对手场上1张卡。
+  notes: 需召唤时已表侧有效；不是刚盖时倒追触发。
+  status: card_checked
+  evidence:
+  - S-MD-CORE-SERVER
 engines:
 - id: E-ROLAD
   name: 光暗仪式
@@ -529,12 +602,15 @@ deck_index:
   - R-RB-004
   - R-RB-005
   - R-RB-006
+  - R-RB-007
   evidence:
   - S-USER
   - S-RB1
   - S-RB2
   - S-RB3
-  server_list: null
+  - S-MD-RB-MULTI
+  - S-MD-CORE-SERVER
+  server_list: readback_theme_confirmed_43_15_0_verified_status_see_meta_queue
   format_refs:
   - F-MD-2026-12
   revision_ids: []
@@ -555,7 +631,9 @@ deck_index:
   - S-USER
   - S-SERVER
   - S-RB1
-  server_list: null
+  - S-MD-ROLAD-ALAMIIN
+  - S-MD-CORE-SERVER
+  server_list: readback_theme_confirmed_42_15_0_verified_status_see_meta_queue
   format_refs:
   - F-MD-2026-12
   revision_ids: []
@@ -563,19 +641,26 @@ deck_index:
   server_name: MD黑魔导
   tags:
   - MD
-  - 控制
+  - 黑魔导
+  - 光暗仪式
   - 融合
-  - 待确认是否混光暗
+  - 混轴
+  - 2026-12
   engines:
   - E-DM
-  discriminators: 黑魔导特征明显；混光暗时另记 variant，不默认服务器是公开最新构筑。
+  - E-ROLAD
+  discriminators: 现有MD黑魔导含黑魔术师46986417、王之仆人88570003、黑魔导阵47222536、栗球兽卫97462632、骸骨恶魔24088928、光暗仪式33599853及两种仪式终端，确认为Dark Magician Chaos Ritual主题。
   routes:
   - R-DM-001
   - R-DM-002
+  - R-DM-003
   evidence:
   - S-DM1
   - S-DM2
-  server_list: null
+  - S-MD-DM-HIPSTER
+  - S-MD-DM-GOHAN
+  - S-MD-CORE-SERVER
+  server_list: readback_theme_confirmed_60_15_0_verified_status_see_meta_queue
   format_refs:
   - F-MD-2026-12
   revision_ids: []
@@ -1736,6 +1821,80 @@ routes:
     - DR-MD-UC-20261229
     banlist_version: 2026.12.04
     recheck_on_change: true
+- id: R-RB-007
+  deck: D-MD-ROLAD-BRANDED
+  title: 白阿→三英→赫之圣女→赫焉龙堆骸骨恶魔
+  status: guide_reported
+  updated: 2026-12-29
+  opening:
+    required:
+    - 73819701
+  prerequisites:
+  - MD光与暗烙印现有名单内包含各卡：白龙之落胤、白之圣女、三英之相剑师、赫之圣女、赫焉龙、骸骨恶魔；白阿可支付额外送墓成本；8星融合/同调自肃
+  steps:
+  - 白龙之落胤①从额外送墓1只有阿不思记述的怪兽，特殊召唤自身。裁判确认可选吞食圣痕之龙76666602，但是否最佳随局面。
+  - 白龙之落胤②从手卡/卡组/墓地特招白之圣女55273560。
+  - 两只4星同调三英之相剑师74405783，其①检索攻守相同的4星魔法师赫之圣女95515789。
+  - 墓地存在规则上视为阿不思的白龙之落胤时，赫之圣女①从手特招。
+  - 赫之圣女②用自身＋场上光属性三英融合赫焉龙24915933。
+  - 赫焉龙①将6星暗属性骸骨恶魔24088928从卡组送墓；骸骨恶魔②送墓手卡/卡组仪式魔法，检索其中记述的仪式怪兽。
+  endpoint:
+    self_turn_end:
+    - 赫焉龙
+    - 已检索光暗仪式怪兽
+    unresolved:
+    - 后续仪式召唤、回收与终场未实战验证；不计入已经完成的路线终端。额外送墓对象可随构筑变更。
+  defense: 白阿①额外卡组送墓且特招自身，不是灰流丽窗口；白阿②包含卡组特招可被灰/泡影；三英①、赫焉龙①、骸骨恶魔②是后续灰窗口。不要把骸骨恶魔送仪式的成本当成结算。
+  execution:
+    ready: false
+    reason: 公开作者报告桥接，MCP卡文及现有牌表匹配，未对局模拟。
+  evidence:
+  - S-MD-RB-MULTI
+  - S-MD-CORE-SERVER
+  applicability:
+    format_refs:
+    - F-MD-2026-12
+    deck_revision_ids: []
+    banlist_version: null
+    recheck_on_change: true
+- id: R-DM-003
+  deck: D-MD-DM
+  title: 王之仆人＋黑魔导阵：条件化除外与黑混沌保护
+  status: hypothesis
+  updated: 2026-12-29
+  opening:
+    required:
+    - 88570003
+    - 47222536
+    - 手中可展示的魔法
+  prerequisites:
+  - 先使黑魔导阵表侧有效
+  - 王之仆人②③同回合只能二选一
+  - 王之仆人能合法特招且阵②尚未使用
+  steps:
+  - 黑魔导阵先发动，合法结算顶部3张确认选择。
+  - 王之仆人②展示手牌魔法，从手特殊召唤；可选择卡组盖放有黑魔术师记述的魔陷。
+  - 王之仆人在场视为黑魔术师，因此阵②在合法诱发窗口取对象除外对手一张卡。
+  - 若另行经光暗轴建立黑混沌，则其持续保护己方魔陷免于对手的效果破坏及除外；并非防回手或送墓。
+  endpoint:
+    interaction:
+    - 黑魔导阵一次取对象除外；黑混沌条件化保护后场
+    unresolved:
+    - 若阵是王之仆人刚盖的，不能倒追此前召唤触发；若另一条仪式启动不存在，不保证黑混沌。
+  defense: 阵先被无效/解场则无该次除外。王之仆人特殊召唤后本回合不能再用其③扫后场；对黑混沌使用合法取对象效果，注意对手魔陷受保护。
+  execution:
+    ready: false
+    reason: 裁判卡文及现有名单核实，按条件推演，未实战验证。
+  evidence:
+  - S-MD-CORE-SERVER
+  - S-MD-DM-GOHAN
+  - S-MD-DM-HIPSTER
+  applicability:
+    format_refs:
+    - F-MD-2026-12
+    deck_revision_ids: []
+    banlist_version: null
+    recheck_on_change: true
 matchups:
 - id: MU-ROLAD
   against_engine: E-ROLAD
@@ -1836,6 +1995,8 @@ research_queue:
       server_name: MD光与暗烙印
       status: existing_md_validated_public_match_pending
       public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/branded-chaos-ritual/multiverse-u/pC84h
+      theme_evidence: 服务器牌表含白龙之落胤73819701、白之圣女55273560、三英74405783、赫焉龙24915933与光暗核心
+      learning_notes: 新增有来源且裁判卡文核实的赫焉龙桥接；尚未回放
     - order: 2
       theme: Unchained
       master_i_count: 13
@@ -1848,6 +2009,8 @@ research_queue:
       server_name: MD光与暗
       status: existing_md_validated_public_match_pending
       public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/chaos-ritual/dieserjojo/BFfDT
+      theme_evidence: 服务器牌表含栗球兽卫、骸骨恶魔、光暗仪式与两个仪式终端
+      learning_notes: 已读回服务器42/15
     - order: 4
       theme: Dark Magician Chaos Ritual
       master_i_count: 7
@@ -1855,6 +2018,7 @@ research_queue:
       status: existing_md_validated_public_match_pending
       theme_evidence: read_deck has Dark Magician 46986417 + Griffoh 97462632 + Mind Shuffle 24749710 + Light and Darkness Ritual 33599853
       public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/dark-magician-chaos-ritual/gohanblanco/SP4ji
+      learning_notes: 新增王之仆人与黑魔导阵条件化交互；60卡公开参考与服务器数量有差别
     - order: 5
       theme: Blitzclique
       master_i_count: 5
@@ -2141,12 +2305,13 @@ research_queue:
       new_import_validated: 1
       existing_candidates: 5
       full_route_duel_tested: 0
-      notes: 所有7套均经validate_deck确认当前MD卡表2026.12.04。MD黑魔导读回确认含黑魔导与光暗核心。已有5个主题候选还需核对公开代表牌表、最新路线；恐啡肽额外保留。破械公开牌表已读回完全匹配；未开房。 全51主题已找到本月公开牌表入口；除破械及已有构筑，仅候选链接和部分玩家笔记，待逐张读取与验牌。
+      notes: 所有7套均经validate_deck确认当前MD卡表2026.12.04。MD黑魔导读回确认含黑魔导与光暗核心。已有5个主题候选还需核对公开代表牌表、最新路线；恐啡肽额外保留。破械公开牌表已读回完全匹配；未开房。 全51主题已找到本月公开牌表入口；除破械及已有构筑，仅候选链接和部分玩家笔记，待逐张读取与验牌。 本次追加三套光暗主题核心核对、赫焉龙桥接及黑魔导阵条件分支，未实战回放。并行记录称已独立验证7套；本次单独调用临时验证被拦截，保留既有记录而不声称本次直接验证。
       existing_md_validated: 6
       server_total_validated: 7
       source_candidates: 51
       master_i_source_candidates: 48
       notes_reviewed: 22
+      existing_theme_confirmed: 3
     research_sources:
     - theme: Branded Chaos Ritual
       url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/branded-chaos-ritual/multiverse-u/pC84h
@@ -2559,6 +2724,25 @@ sources:
     date: 2026-12-26
     url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/unchained/s-u-p-e-r/vtHN1
     description: 破械新支持及抗抽卡手坑、锁鸟下盖放选择的玩家经验。
+  S-MD-CORE-SERVER:
+    type: server_card
+    date: 2026-12-29
+    description: read_deck读取既有MD光与暗、MD光与暗烙印、MD黑魔导；card确认白龙之落胤、两圣女、三英、赫焉龙、骸骨恶魔、黑混沌、混沌战士、黑魔术师、王之仆人、黑魔导阵。现有列表未经本次独立validate_deck（临时房与用户禁止开房冲突）。
+  S-MD-DM-HIPSTER:
+    type: public_deck
+    date: 2026-12-04
+    url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/dark-magician-chaos-ritual/hipster/DkiRb
+    description: 60卡公开Master I黑魔导光暗；页面完整牌表可读，作者指出DM与ROLAD双向桥接，Firewall/Zenna回收手坑。与服务器60卡同主题但牌表非原样一致（灰流丽数量不同）。
+  S-MD-DM-GOHAN:
+    type: public_deck
+    date: 2026-12-10
+    url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/dark-magician-chaos-ritual/gohanblanco/SP4ji
+    description: 50卡Master I作者报告永远之魂召唤王之仆人触发黑魔导阵；该永远之魂不在既有MD黑魔导主卡组，不套用其完整路线。
+  S-MD-ROLAD-ALAMIIN:
+    type: public_deck
+    date: 2026-12-27
+    url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/chaos-ritual/al_amiin10/dWAka
+    description: 42卡Master I纯ROLAD来源候选；未比对完整精确牌表。
 changelog:
 - revision: 0.1.0
   date: '2026-12-29'
@@ -2584,6 +2768,9 @@ changelog:
 - revision: 0.2.6
   date: 2026-12-29
   change: 登记51主题当月公开代表牌表候选来源，明确链接与实际学习/验牌状态分离
+- revision: 0.2.7
+  date: 2026-12-29
+  change: 合并并行更新：烙印光暗、黑魔导光暗裁判卡效与来源路线；保留51主题来源和验证进度
 protocol:
   authority: current_session_instructions
   tool_schema: runtime
