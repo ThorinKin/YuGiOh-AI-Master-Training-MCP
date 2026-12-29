@@ -1,7 +1,7 @@
 # Yu-Gi-Oh! AI 策略知识库 v0.2.0 | UTF-8
 meta:
   schema_version: '1.1'
-  revision: 0.2.3
+  revision: 0.2.4
   purpose: AI 自己操作、识别敌方构筑、查展开路线、规划手坑、记录复盘
   source_priority:
   - server_referee
@@ -1789,7 +1789,7 @@ research_queue:
       theme: Branded Chaos Ritual
       master_i_count: 17
       server_name: MD光与暗烙印
-      status: existing_unverified_current
+      status: existing_md_validated_public_match_pending
     - order: 2
       theme: Unchained
       master_i_count: 13
@@ -1799,22 +1799,23 @@ research_queue:
       theme: Chaos Ritual
       master_i_count: 12
       server_name: MD光与暗
-      status: existing_unverified_current
+      status: existing_md_validated_public_match_pending
     - order: 4
       theme: Dark Magician Chaos Ritual
       master_i_count: 7
-      server_name: null
-      status: pending
+      server_name: MD黑魔导
+      status: existing_md_validated_public_match_pending
+      theme_evidence: read_deck has Dark Magician 46986417 + Griffoh 97462632 + Mind Shuffle 24749710 + Light and Darkness Ritual 33599853
     - order: 5
       theme: Blitzclique
       master_i_count: 5
       server_name: null
-      status: pending
+      status: public_source_found
     - order: 6
       theme: Witchcrafter
       master_i_count: 5
       server_name: null
-      status: pending
+      status: public_source_found
     - order: 7
       theme: Artmage
       master_i_count: 4
@@ -1834,7 +1835,7 @@ research_queue:
       theme: Sky Striker
       master_i_count: 4
       server_name: MD闪刀姬
-      status: existing_candidate
+      status: existing_md_validated_public_match_pending
     - order: 11
       theme: Yummy
       master_i_count: 4
@@ -1899,7 +1900,7 @@ research_queue:
       theme: Blue-Eyes
       master_i_count: 1
       server_name: MD白龙
-      status: existing_candidate
+      status: existing_md_validated_public_match_pending
     - order: 24
       theme: Branded
       master_i_count: 1
@@ -2042,9 +2043,28 @@ research_queue:
       status: pending
     progress:
       new_import_validated: 1
-      existing_candidates: 4
+      existing_candidates: 5
       full_route_duel_tested: 0
-      notes: MD黑魔导是否为Dark Magician Chaos Ritual尚未确认，不计为对应主题。MD光与暗烙印和MD光与暗已读回但独立验证因创建临时房被拦截。下次继续已有构筑与来源匹配，再集中研究Dark Magician Chaos Ritual等。
+      notes: 所有7套均经validate_deck确认当前MD卡表2026.12.04。MD黑魔导读回确认含黑魔导与光暗核心。已有5个主题候选还需核对公开代表牌表、最新路线；恐啡肽额外保留。破械公开牌表已读回完全匹配；未开房。
+      existing_md_validated: 6
+      server_total_validated: 7
+    research_sources:
+    - theme: Branded Chaos Ritual
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/branded-chaos-ritual/multiverse-u/pC84h
+      notes: 玩家报告白阿/圣女进入三英杰检索Cartesia，再经Granguignol送骸骨恶魔桥接；待核对具体服务器资源，非已验证完整路线。
+    - theme: Chaos Ritual
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/chaos-ritual/dieserjojo/BFfDT
+      notes: 41卡纯轴候选，不能从页面摘要重建牌表。
+    - theme: Dark Magician Chaos Ritual
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/dark-magician-chaos-ritual/gohanblanco/SP4ji
+      notes: 阵+永远之魂作为额外层，非破坏除外对破械有价值；具体牌表及已有服务器卡组兼容待查。
+    - theme: Blitzclique
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/blitzclique/younglank/oxsck
+      notes: 玩家建议以灰/Purge干扰Mind Shuffle；指南待读，完整牌表卡号未核对。
+    - theme: Witchcrafter
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/witchcrafter/kelincilaut/4CLdW
+      notes: 玩家探索Pupils复制Confession在对方回合召唤Aeon；条件与卡号未核对。
+    next: 先补已保留5个主题的公开代表构筑比对，再研究Blitzclique、Witchcrafter及其余主题；保留51主题顺序。
   coverage: 全量不是穷举5张任意起手：按等价启动、冗余件、费用、阻抗序列和额外条件做代表类；对不可判定分支补实战。
 reviews:
 - id: REV-0001
@@ -2234,6 +2254,9 @@ changelog:
 - revision: 0.2.3
   date: 2026-12-29
   change: 补破械7张主要新卡真实裁判卡效与可用阻抗
+- revision: 0.2.4
+  date: 2026-12-29
+  change: 补充七套MD裁判独立验牌与黑魔导光暗轴核对及研究进度
 protocol:
   authority: current_session_instructions
   tool_schema: runtime
@@ -2247,6 +2270,8 @@ formats:
     banlist_hash: 2666390032
     evidence:
     - S-MD-UC-SERVER
+    verified_at: 2026-12-29
+    verification: validate_deck独立确认现有7套均valid=true，版本2026.12.04，hash2666390032。
   F-OCG-UNKNOWN:
     format: OCG
     banlist_version: null
