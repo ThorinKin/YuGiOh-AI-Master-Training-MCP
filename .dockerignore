@@ -1,0 +1,8 @@
+**
+!Dockerfile.referee
+!rules/
+!rules/srvpro.config.json
+!plugins/
+!plugins/md-albaz.js
+!runtime/
+!runtime/lflist.conf

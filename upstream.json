@@ -1,0 +1,11 @@
+{
+  "srvpro": "35de43716ef33029f3c777f9551ff442f28210a0",
+  "server": "ca3f921bed80237327663a3a33c3a738267b1083",
+  "protocol": 4962,
+  "serverTree": {
+    "ocgcore": "ba5fb41c07d1141d610e2f852d634a9cd45303ca",
+    "script": "d9b3e876f8d38cd3793c8e9f2eacf17329fe6470",
+    "cards.cdb": "be59b041859299fadc424e7effc5ec3bf258f310",
+    "lflist.conf": "aa84384a466e7d37d646e07b816629e3c595a5a1"
+  }
+}

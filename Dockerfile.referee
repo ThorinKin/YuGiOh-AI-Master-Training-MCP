@@ -1,0 +1,5 @@
+FROM git-registry.moenext.com/mycard/srvpro@sha256:60e2281710b008d29e863651f58e2191c22b2c473c2e945d20de9ddf9f47fe73
+WORKDIR /ygopro-server
+COPY rules/srvpro.config.json config/config.json
+COPY runtime/lflist.conf ygopro/lflist.conf
+COPY plugins/md-albaz.js plugins/md-albaz.js

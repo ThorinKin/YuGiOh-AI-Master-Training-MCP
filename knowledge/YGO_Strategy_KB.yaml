@@ -1,0 +1,1792 @@
+# Yu-Gi-Oh! AI 策略知识库 v0.2.0 | UTF-8
+meta:
+  schema_version: '1.1'
+  revision: 0.2.0
+  purpose: AI 自己操作、识别敌方构筑、查展开路线、规划手坑、记录复盘
+  source_priority:
+  - server_referee
+  - server_card
+  - live_replay
+  - user_route
+  - official_card
+  - published_guide
+  - hypothesis
+  validation_status:
+    verified_live: 裁判结算确认过的完整路线，需记录回放/duelId
+    card_checked: 服务器卡号和文本已确认，不等于整条路线已验证
+    user_reported: 用户提供，保留原意，尚未实测
+    guide_reported: 公开攻略报告，尚未在当前服务器实测
+    hypothesis: 条件化推演；不可当作已经成立的最大场
+    incomplete: 前置、动作或终场未闭合，必须补测
+    retired: 旧禁限表、无法使用或被证伪；保留历史
+  tag_dictionary:
+    route:
+    - 最大场
+    - 标准场
+    - 最小场
+    - 妥协场
+    - 返场
+    - 后手解场
+    - OTK
+    - 跨回合
+    disruption:
+    - 无干扰
+    - 灰流丽
+    - 增殖的G
+    - 锁鸟
+    - 无限泡影
+    - 效果遮蒙者
+    - 陨石
+    - 屋敷童
+    - DD乌鸦
+    - 深渊兽
+    - 次元障壁
+    - 除外环境
+    role:
+    - 启动
+    - 桥接
+    - 贯通
+    - 终端
+    - 干扰
+    - 续航
+    - 诱饵
+    - 保护
+    - 费用
+  lookup_order:
+  - 先识别已公开的 engine；卡组只写候选，除非有足够区分性证据。
+  - deck_index 选构筑 ID，再按起手、先后攻、阻抗标签检索 routes。
+  - 只读取所需路线、对应卡片和通用策略 ID；不要把全库塞入每轮模型上下文。
+  - 最新裁判合法选项高于所有旧攻略；路线落地前检查区域、卡号、次数、限制、资源。
+  maintenance:
+  - 每次新局记录实际 deck/format/banlist version；若版本变化标记受影响记录为需复核，保留旧记录。
+  - 每局结束写短 review，记录公开信息、关键错误、路线节点、代价和已确认结果；未知结果不算败北或胜利。
+  - 新路线用稳定 ID；同构筑同起手同干扰合并重复信息；共同前缀用 parent_route 和 fork_after_step 引用。
+  - 路线按完整手牌、额外卡组要求、费用、阶段、召唤次数、卡组余量等价条件合并；不是只看一张启动卡。
+  - 每次记录至少包含 evidence、status、updated；验证成功才提升为 verified_live；错例写 falsifications。
+  - 每 10 局或换表审查一次：归并重复规则、从复盘提炼通用原则，不丢失败证据、独特分支与稳定 ID。
+  - 保留单一 YAML 文件，按稳定 ID 检索和合并。
+  - 维护后解析 YAML、检查唯一 ID 和引用，通过 GitHub 按当前文件 SHA 更新 knowledge/YGO_Strategy_KB.yaml；后续对局更新，不自动开房。
+  - 执行路线前核对真实局面和成立条件；工具调用遵循当前会话约定。
+  - 构筑变化后复核资源条件及验证状态；历史证据不改写。
+  - 未知卡表、牌表及胜负保持 null 或 unknown，不推测。
+  route_schema:
+    required:
+    - id
+    - deck
+    - title
+    - status
+    - tags
+    - updated
+    - opening
+    - prerequisites
+    - steps
+    - endpoint
+    - evidence
+    optional:
+    - parent_route
+    - fork_after_step
+    - timing
+    - interruptions
+    - resource_cost
+    - special_summon_count
+    - hand_after
+    - constraints
+    - gaps
+    - falsifications
+    - defense
+    - execution
+    - stats
+    step_keys:
+    - n
+    - phase
+    - actor
+    - op
+    - card
+    - source
+    - target
+    - effect
+    - cost
+    - note
+    endpoint_keys:
+    - self_turn_end
+    - opponent_draw_end
+    - interaction
+    - followup
+    - unresolved
+    notes: steps 可用编号动作字符串；成熟路线逐步升级为原子结构。缺失步骤不得编造为 run_plan。
+  updated_at: '2026-12-29'
+  last_reviewed_duel_id: c9681966
+general:
+  recognition:
+  - id: GEN-001
+    priority: critical
+    rule: 构筑识别优先于交手坑，但不能为确认卡组而错过唯一阻抗窗口。
+    procedure: 维护候选 engine/variant + 正反证；先记录第一个启动、检索目标、送墓对象、额外卡组桥接、锁制。
+    caveat: 共享轴（如光暗仪式）不是完整构筑；卡组套数、手坑和单张通用卡只能作为弱证据。
+  - id: GEN-002
+    priority: high
+    rule: 己方手牌价值与敌方预期终场一同评估。
+    procedure: 若手里解场足够，可让对方先交资源；若剩余手牌无法突破关键终端，优先阻断该终端而非单纯赚卡。
+  - id: GEN-003
+    priority: high
+    rule: 把对方已公开手牌、未知手牌数量、已使用同名一回合一次、墓地与除外区一起视作状态。
+    procedure: 未知卡不得填入具体名字；检索后公开卡可追踪，后续随机舍弃/回卡组导致信息失效。
+  decision:
+  - id: GEN-004
+    rule: 手坑打必经桥，不机械打第一张牌。
+    test: 这个效果若无效，对方已公开资源还能到同一终场吗？是否消耗了通常召唤、费用、次数？
+  - id: GEN-005
+    rule: 无效发动、无效效果、破坏、除外、弹回不是同义词。
+    test: 核对费用已支付、对象是否仍合法、是否诱发被破坏/送墓、效果是否需要留场、召唤成功是否仍可触发。
+  - id: GEN-006
+    rule: 别把场面个数等同干扰次数。
+    test: 分别列主动/被动、对象/非对象、破坏/除外、怪兽/魔陷限制、费用、共享次数、对方能否主动绕过、是否有后续补充。
+  - id: GEN-007
+    rule: 固定资源保留优先：通常召唤、额外卡组关键单卡、仪式素材、弃牌、同名次数。
+    test: 操作前后分别检查 Deck/GY/banished/hand，额外卡去向；不能检索已全部离开卡组的卡。
+  - id: GEN-008
+    rule: 应对手坑时重新计算妥协场，而不是继续执行过期最大场。
+    test: 计算对方新增手牌、我方剩余资源、最少必要特招、当前召唤次数、预计对方解场能力；有稳定低成本终端时允许停。
+  - id: GEN-009
+    rule: 对手回合抽牌/准备阶段可建立资源时提前规划。
+    test: 尤其光暗仪式：若要防锁鸟，辨别合法时点，不在同一连锁兼用两颗心灵①②。
+  - id: GEN-010
+    rule: 同一连锁正反顺序和时点敏感；先看效果文本，再排列诱发。
+    test: 强制/选发、同时诱发规则、是否在伤害步骤可发动、是否必须直接连锁；不要假定所有连锁都能保护关键效果。
+  - id: GEN-011
+    rule: 战斗阶段先算实际 LP 与攻击机会，再交资源。
+    test: 伤害归零、攻击限制、守备表示、伤害计算、墓地保护、战破诱发；能确定斩杀才用全量 OTK 路线。
+  - id: GEN-012
+    rule: 对抗依赖永续后场或墓地的卡组，优先处理资源引擎而不是只解当前怪兽。
+    test: 区分暂时无效和永久移除；考虑反制与解掉后诱发。
+  handtrap:
+  - id: HT-ASH
+    card: 灰流丽
+    good: 其发动效果包含从卡组加入手卡、特招、送墓之一；精确核对具体效果。
+    weak: 从额外卡组送墓并非从主卡组送墓；仅仅盖放魔陷通常不在灰流丽三类范围。
+    rule: 不要凭中文简称猜能不能灰；以合法提示为准。
+  - id: HT-G
+    card: 增殖的G
+    rule: 尽量在对方首次不可逆特招前合法连锁；每次特招事件抽卡，不是每只怪兽抽一张。
+    response: 低特招妥协，或仅在可靠斩杀/压制可超过对方抽牌收益时继续。
+  - id: HT-DROLL
+    card: 锁鸟
+    rule: 观察抽牌阶段外从主卡组加入手牌；封锁后续主卡组加入手牌；盖放、从墓地回收、直接送墓不等同检索。
+    response: 能合法挪到抽牌阶段的速攻检索可规避部分窗口，但仍检查后续次数与卡面限制。
+  - id: HT-IMPERM
+    card: 无限泡影
+    rule: 目标是表侧怪兽；已盖放发动时注意同列魔陷无效。
+    response: 检查能否连锁使目标离场、换新对象或后场；若关键触发已支付费用，仍需判断是否阻断。
+  - id: HT-NIB
+    card: 原始生命态 尼比鲁
+    rule: 记录通常/特殊召唤怪兽累计数量与当前合法发动时点；五只后核查是否有反制。
+    response: 保留手中启动或后场路线应对清场，别把衍生物误作有效终端。
+  - id: HT-GY
+    card: 屋敷童 / D.D.乌鸦 / 深渊兽
+    rule: 分别判断效果是否含相关墓地移动、是否必须指定墓地中的卡、是否有合法光暗对象与快速时点。
+    response: 墓地仪式素材、回收件、特招目标和已支付费用不能混为一谈。
+  risk_checklist:
+  - 禁限表与服务器卡池正确；额外卡实际存在；卡号及 effect ID 是正确版本。
+  - 卡名别称不是精确中文卡名；card 空结果先尝试全名或申请合法提示，不猜数字。
+  - 后手看锁制与攻击限制；每条路线记录哪些环节会漏掉手坑窗口。
+  - 若对手公开手坑，优先做不会被单一干扰完全切断的分支。
+cards:
+- id: C-24749710
+  name: 两颗心灵
+  aliases:
+  - Mind Shuffle
+  code: 24749710
+  status: card_checked
+  effects:
+    395995360: ①双方回合卡组检索记述仪式的怪兽，然后弃自己一手牌；同名①一回合一次。
+    395995361: ②对方发动卡效果时让自己场上7星以上怪兽回手，特招不同名相关怪兽，无视召唤条件；与①不能同连锁发动。
+  notes: 长期引擎与换形干扰；用来诱导对手交后场去除或绕开目标效果；①可被灰流丽，②不是从卡组特招。
+  evidence:
+  - S-SERVER
+- id: C-97462632
+  name: 栗球兽卫
+  aliases:
+  - Griffoh
+  code: 97462632
+  status: card_checked
+  effects:
+    1559402112: ①丢弃启动；选择伤害归零或盖放记述仪式的速攻魔法/陷阱（盖放当回合可发动）。
+    1559402113: 一次战斗或效果伤害变0。
+    1559402114: 盖放魔陷。
+    1559402115: ②单独充当8星仪式的整个等级数值。
+  notes: ①同名一回合一次；以当回合可用次数推进；不要在需要保命时无意义消耗。
+  evidence:
+  - S-SERVER
+- id: C-33599853
+  name: 光与暗的仪式
+  code: 33599853
+  aliases:
+  - Light and Darkness Ritual
+  - ROLAD
+  status: card_checked
+  effects:
+    537597648: ①解放手/场或除外墓地怪兽，仪式召唤指定黑混沌或混沌战士；等级合计达到要求。
+    537597649: ②墓地回收自身和1张记述仪式的卡；同名②一回合一次。
+  evidence:
+  - S-SERVER
+- id: C-67809530
+  name: 红莲王者
+  aliases:
+  - The Crimson King
+  code: 67809530
+  status: card_checked
+  effects:
+    1084952480: ①同调召唤时检索记述红莲魔龙的卡。
+    1084952481: ②对方发动怪兽效果时除外自身，从额外特招红莲魔龙（视同调，攻击翻倍，不会被对方效果破坏）。
+    1084952482: 相关特殊召唤提示。
+  notes: ②并没有写无效对方效果；不能把它当怪兽康。素材必须有非调整暗属性怪兽。
+  evidence:
+  - S-SERVER
+- id: C-77456448
+  name: 魔法效果之剑
+  aliases:
+  - Spell Shattering Sword
+  code: 77456448
+  status: card_checked
+  effects:
+    1239303168: 发动
+    1239303169: 破坏对方场上全部表侧魔法。
+    1239303170: 指定表侧怪兽，展示自己手/墓仪式，攻击变0且效果无效。
+    1239303171: 被对方破坏时随机破坏对方手牌或选其场上一卡。
+    1239303172: 随机破坏手牌
+    1239303173: 选择场上卡
+  notes: 需要展示仪式才能使用怪兽模式；不是任意后场清除，也不是无效陷阱。
+  evidence:
+  - S-SERVER
+- id: C-SKULL
+  name: 骸骨恶魔（用户简称）
+  aliases:
+  - Skull Archfiend of Chaos
+  code: null
+  status: guide_reported
+  effects:
+    summon: 手/墓将3张其他墓地或正面除外卡（含仪式记述卡）放回卡组底，特招自身。
+    sent: 送墓时从手/卡组送仪式魔法，检索该仪式记述怪兽。
+  notes: 同名各效果一回合一次。服务器简称查询未命中；操作前核对卡号及实际中文名。
+  evidence:
+  - S-SKULL
+- id: C-BLACK
+  name: 黑色混沌之魔术师 黑混沌
+  aliases:
+  - 黑混沌
+  - Magician of Dark Chaos - Black Chaos
+  code: null
+  status: incomplete
+  notes: 用户提及回收红莲检索卡；核对特殊召唤诱发的准确目标、其他干扰效果与次数；简称查询未命中。
+  evidence:
+  - S-USER
+  - S-OFFICIAL
+- id: C-BLS
+  name: 光与暗之战士 混沌战士
+  aliases:
+  - 混沌士兵
+  - Black Luster Soldier - Soldier of Light and Darkness
+  code: null
+  status: incomplete
+  notes: 仪式召唤/两颗心灵切换终端；具体触发、区域及次数以服务端为准。
+  evidence:
+  - S-SERVER
+  - S-USER
+engines:
+- id: E-ROLAD
+  name: 光暗仪式
+  recognition:
+  - 栗球兽卫
+  - 两颗心灵
+  - 光与暗的仪式
+  - 骸骨恶魔（暂用别名）
+  - 黑混沌
+  - 混沌战士
+  plan: 以检索-弃牌-送墓-回收形成循环，由两颗心灵换仪式终端并跨回合补手；栗球兽卫提供后场或保命。
+  bridges_in:
+  - E-BRANDED
+  - E-DM
+  - E-RESONATOR
+  - E-STRIKER
+  - E-MITSURUGI
+  - E-SACRED
+  - E-FIENDSMITH
+  defense: 锁鸟在多次卡组检索时有潜在价值；灰优先能阻断首次关键怪兽检索的效果；墓地干扰应评估仪式回收和素材是否真正被切断。
+- id: E-BRANDED
+  name: 烙印
+  recognition:
+  - 阿不思的落胤
+  - 白阿
+  - 白界龙
+  - 白圣女
+  - 烙印融合
+  - 冰剑龙
+  plan: 额外送墓、融合、白圣女与结束阶段价值；混光暗后可从额外桥接仪式。
+  defense: 识别额外卡组送墓是费用还是效果，主卡组灰流丽窗口，以及结束阶段资源；不要只盯冰剑龙。
+- id: E-DM
+  name: 黑魔导
+  recognition:
+  - 黑魔导
+  - 黑魔导阵
+  - 永远之魂
+  - 魔术师之杖
+  - 魔术师双魂
+  plan: 维持阵+永远之魂、黑魔导反复登场收益，同时视版本以仪式/融合/连接桥接。
+  defense: 干扰资源后场，注意永远之魂离场副作用和后续复活；确认是否有红融/龙骑士等变体。
+- id: E-BLUE
+  name: 青眼
+  recognition:
+  - 青眼白龙
+  - 青眼贤士
+  - 白之少女
+  - 真之光
+  - Wishes for Eyes of Blue
+  plan: 通常召唤桥接与墓地复活，青眼精灵龙衍生终端。
+  defense: 优先切断能同时生成8星素材与1星调整的关键复活或检索；墓地终端与场上康区分。
+- id: E-PRIMITE
+  name: 原石
+  recognition:
+  - Primite Dragon Ether Beryl
+  - Primite Lordly Lode
+  - Primite Drillbeam
+  plan: 通常怪兽支持、额外召唤资源与可复用解场；与青眼联动。
+  defense: 识别是否已有普通怪兽条件；优先切断尚未建成的桥接，不仅解白龙。
+- id: E-DINO
+  name: 恐啡肽
+  recognition:
+  - Dinomorphia Therizia
+  - Dinomorphia Diplos
+  - Dinomorphia Domain
+  - Dinomorphia Frenzy
+  - Dinomorphia Rexterm
+  plan: 对手主要阶段融合，减半LP，Rexterm 限制对方场上怪兽发动；反击陷阱及墓地防伤。
+  defense: 灰融合陷阱与复制效果的合法窗口；低LP不等于一定能斩杀，必须查看墓地防伤。
+- id: E-STRIKER
+  name: 闪刀姬
+  recognition:
+  - 闪刀姬-零衣
+  - 闪刀启动-交闪
+  - 闪刀姬-燎里
+  - 闪刀姬-雫空
+  plan: 控制主怪兽区，魔法墓地数量与反复连接带来收益，依构筑混入光暗仪式。
+  defense: 用合法窗口切断交闪、回收与结束阶段检索；记录墓地魔法数和零衣复活；不是必然先攻满怪。
+- id: E-RESONATOR
+  name: 共鸣者／红莲魔龙
+  recognition:
+  - 红莲王者
+  - Soul Resonator
+  - Crimson Call
+  plan: 8星暗龙同调及共鸣者资源；可接光暗仪式。
+  defense: 区分专门共鸣者和烙印桥接中只出现红莲王者：后者不足以确认整套构筑。
+- id: E-MITSURUGI
+  name: 巳剑
+  recognition:
+  - Mitsurugi
+  - Mitsurugi Ritual
+  plan: 仪式轴混用；首张卡只确认此轴，不确定实际卡组。
+- id: E-SACRED
+  name: 三幻魔
+  recognition:
+  - Sacred Beast
+  - Dark Beckoning Beast
+  plan: 作为光暗仪式变体之一，具体路线待补。
+- id: E-FIENDSMITH
+  name: 刻魔
+  recognition:
+  - Fiendsmith Engraver
+  - Fiendsmith Requiem
+  - Fiendsmith Sequence
+  plan: 光恶魔连接/融合桥接；能进入光暗仪式或其他墓地堆资源体系。
+deck_index:
+- id: D-MD-ROLAD-BRANDED
+  server_name: MD光与暗烙印
+  tags:
+  - MD
+  - 混轴
+  - 仪式
+  - 融合
+  - 同调
+  - 2026-12
+  engines:
+  - E-ROLAD
+  - E-BRANDED
+  - E-RESONATOR
+  discriminators: 白阿与光暗仪式共同出现；红莲王者可能只是桥接。
+  routes:
+  - R-RB-001
+  - R-RB-002
+  - R-RB-003
+  - R-RB-004
+  - R-RB-005
+  - R-RB-006
+  evidence:
+  - S-USER
+  - S-RB1
+  - S-RB2
+  - S-RB3
+  server_list: null
+  format_refs:
+  - F-MD-2026-12
+  revision_ids: []
+- id: D-MD-ROLAD
+  server_name: MD光与暗
+  tags:
+  - MD
+  - 仪式
+  - 2026-12
+  engines:
+  - E-ROLAD
+  discriminators: 只有仪式主轴时为候选；未看到其他轴不表示纯构筑已确认。
+  routes:
+  - R-ROLAD-001
+  - R-ROLAD-002
+  - R-ROLAD-003
+  evidence:
+  - S-USER
+  - S-SERVER
+  - S-RB1
+  server_list: null
+  format_refs:
+  - F-MD-2026-12
+  revision_ids: []
+- id: D-MD-DM
+  server_name: MD黑魔导
+  tags:
+  - MD
+  - 控制
+  - 融合
+  - 待确认是否混光暗
+  engines:
+  - E-DM
+  discriminators: 黑魔导特征明显；混光暗时另记 variant，不默认服务器是公开最新构筑。
+  routes:
+  - R-DM-001
+  - R-DM-002
+  evidence:
+  - S-DM1
+  - S-DM2
+  server_list: null
+  format_refs:
+  - F-MD-2026-12
+  revision_ids: []
+- id: D-MD-BLUE
+  server_name: MD白龙
+  tags:
+  - MD
+  - 青眼
+  - 同调
+  - 待确认原石
+  engines:
+  - E-BLUE
+  discriminators: 出现原石才能提升原石青眼变体置信度。
+  routes:
+  - R-BE-001
+  - R-BE-002
+  - R-BE-003
+  evidence:
+  - S-BE1
+  - S-BE2
+  - S-BE3
+  server_list: null
+  format_refs:
+  - F-MD-2026-12
+  revision_ids: []
+- id: D-MD-DINO
+  server_name: MD恐啡肽
+  tags:
+  - MD
+  - 陷阱
+  - 低LP
+  - 融合
+  engines:
+  - E-DINO
+  discriminators: 镰刀龙/梁龙及专属融合陷阱。
+  routes:
+  - R-DINO-001
+  - R-DINO-002
+  - R-DINO-003
+  - R-DINO-004
+  evidence:
+  - S-DINO
+  server_list: null
+  format_refs:
+  - F-MD-2026-12
+  revision_ids: []
+- id: D-MD-STRIKER
+  server_name: MD闪刀姬
+  tags:
+  - MD
+  - 控制
+  - 连接
+  - 待确认光暗
+  engines:
+  - E-STRIKER
+  discriminators: 出零衣与闪刀魔法；光暗轴由另一个 engine 标识。
+  routes:
+  - R-SS-001
+  - R-SS-002
+  evidence:
+  - S-SS1
+  - S-SS2
+  server_list: null
+  format_refs:
+  - F-MD-2026-12
+  revision_ids: []
+- id: D-PUBLIC-ROLAD-PILE
+  server_name: null
+  name: 光道／刻魔／巳剑／光暗混合
+  tags:
+  - MD
+  - 公开构筑
+  - 60卡
+  - 混轴
+  engines:
+  - E-ROLAD
+  - E-FIENDSMITH
+  - E-MITSURUGI
+  routes:
+  - R-PILE-001
+  evidence:
+  - S-PILE
+  server_list: null
+  format_refs:
+  - F-MD-2026-12
+  revision_ids: []
+- id: D-PUBLIC-ROLAD-RESONATOR
+  name: 共鸣者光暗仪式
+  server_name: null
+  tags:
+  - MD
+  - 公开构筑
+  - 同调
+  engines:
+  - E-ROLAD
+  - E-RESONATOR
+  routes: []
+  evidence:
+  - S-RES
+  server_list: null
+  format_refs:
+  - F-MD-2026-12
+  revision_ids: []
+- id: D-PUBLIC-ROLAD-SACRED
+  name: 三幻魔光暗仪式
+  server_name: null
+  tags:
+  - MD
+  - 公开构筑候选
+  engines:
+  - E-ROLAD
+  - E-SACRED
+  routes: []
+  evidence:
+  - S-META
+  server_list: null
+  format_refs:
+  - F-MD-2026-12
+  revision_ids: []
+routes:
+- id: R-RB-001
+  deck: D-MD-ROLAD-BRANDED
+  title: 白阿单卡 → 用户所述最大场
+  status: user_reported
+  tags:
+  - 最大场
+  - 无干扰
+  - 跨回合
+  updated: '2026-12-29'
+  opening:
+    required:
+    - 白阿
+    optional: []
+    first_or_second: 先攻
+    requirement_note: 其余起手不计入核心，卡组与额外必须保有可用目标。
+  prerequisites:
+  - 白界龙/白圣女/红莲王者与相关主卡组检索件可用
+  - 没有关键封锁或阻抗
+  - 确认白阿、白界龙、白圣女实际卡名及额外目标
+  steps:
+  - n: 1
+    phase: main1
+    op: activate
+    card: 白阿
+    source: hand
+    effect: ①
+    target: 白界龙
+    note: 额外送墓，特招自身
+  - n: 2
+    phase: main1
+    op: activate
+    card: 白阿
+    effect: ②
+    target: 白圣女
+    note: 特招白圣女
+  - n: 3
+    phase: main1
+    op: synchro
+    card: 红莲王者
+    cost: 白阿 + 白圣女（4+4）
+  - n: 4
+    phase: main1
+    op: activate
+    card: 红莲王者
+    effect: ①
+    target: 深红地狱呼唤
+    note: 从卡组检索
+  - n: 5
+    phase: main1
+    op: activate
+    card: 深红地狱呼唤
+    effect: ①
+    target: 栗球兽卫
+    note: 检索
+  - n: 6
+    phase: main1
+    op: activate
+    card: 栗球兽卫
+    effect: ①盖放
+    cost: 弃自身
+    target: 两颗心灵
+  - n: 7
+    phase: main1
+    op: activate
+    card: 两颗心灵
+    effect: ①
+    target: 骸骨恶魔
+    note: 检索后丢弃骸骨恶魔
+  - n: 8
+    phase: main1
+    op: activate
+    card: 骸骨恶魔
+    effect: ②
+    cost: 送墓光与暗的仪式
+    target: 黑色混沌之魔术师 黑混沌
+    note: 检索仪式怪兽
+  - n: 9
+    phase: main1
+    op: activate
+    card: 光与暗的仪式
+    source: graveyard
+    effect: ②
+    target: 骸骨恶魔
+    note: 回收自身与骸骨恶魔
+  - n: 10
+    phase: main1
+    op: ritual
+    card: 黑色混沌之魔术师 黑混沌
+    effect: 仪式①
+    cost: 除外墓地栗球兽卫（适用②，全等级）
+  - n: 11
+    phase: main1
+    op: activate
+    card: 黑色混沌之魔术师 黑混沌
+    effect: ①
+    target: 深红地狱呼唤
+    note: 特招成功回收
+  - n: 12
+    phase: end
+    op: activate
+    card: 白界龙
+    source: graveyard
+    effect: ②
+    target: 落圣
+    note: 卡组盖放
+  - n: 13
+    phase: end
+    op: activate
+    card: 白圣女
+    source: graveyard
+    effect: ③
+    target: 白圣女
+    note: 回收自己
+  - n: 14
+    phase: opponent_draw
+    op: activate
+    card: 两颗心灵
+    effect: ①
+    target: 栗球兽卫
+    note: 检索，弃骸骨恶魔
+  - n: 15
+    phase: opponent_draw
+    op: activate
+    card: 骸骨恶魔
+    effect: ②
+    cost: 送墓光与暗的仪式
+    target: 光与暗之战士 混沌战士
+  - n: 16
+    phase: opponent_draw
+    op: activate
+    card: 栗球兽卫
+    effect: ①盖放
+    cost: 弃自身
+    target: 魔法效果之剑
+  endpoint:
+    user_claimed:
+    - 混沌士兵
+    - 魔法效果之剑
+    - 落圣
+    - 黑阿
+    - 冰剑龙
+    self_turn_end:
+    - 红莲王者（按步骤未离场）
+    - 黑混沌
+    - 两颗心灵
+    - 落圣盖放（按用户描述）
+    - 手牌骸骨恶魔/白圣女/回收检索卡
+    opponent_draw_end:
+    - 黑混沌在场（若未换形）
+    - 混沌战士已检索入手
+    - 魔法效果之剑盖放且可用
+    - 两颗心灵
+    - 落圣待用
+    interaction:
+    - 两颗心灵②换形（需等合法对手发动）
+    - 魔法效果之剑二选一
+    - 红莲王者②特招红莲魔龙（不是无效）
+    followup:
+    - 墓地仪式②跨回合回收资源
+    - 白圣女回手
+    - 深红地狱呼唤回手
+    unresolved:
+    - 冰剑龙、黑阿具体登场节点未写出
+    - 混沌战士需后续召唤/换形；不可计为已在场终端
+    - 用户所述落圣与白界龙的准确机制待查
+    - 若仪式只有1张，第15步需要确认第10步之后它仍在墓地及是否可合法送墓（从手或卡组），否则要另有可送对象或调整序列
+  resource_cost: 白阿一张可启动；最少需要各检索对象未抽尽；第15步另需可送墓仪式魔法，不得假定第二张存在。
+  special_summon_count: 按列出的主阶段动作至少4次特招：白阿、白圣女、红莲王者、黑混沌；其他未列动作不计。
+  defense: 优先观察第4/5/7/8步卡组检索，注意第6/16步盖放通常非灰窗口；可阻断墓地回收/素材时评估收益。
+  execution:
+    ready: false
+    reason: 缺卡号、若干精确效果、后续终场和第15步条件；不可整条直接 run_plan。
+  evidence:
+  - S-USER
+  - S-SERVER
+  - S-SKULL
+  applicability:
+    format_refs:
+    - F-MD-2026-12
+    deck_revision_ids: []
+    banlist_version: null
+    recheck_on_change: true
+- id: R-RB-002
+  deck: D-MD-ROLAD-BRANDED
+  title: 白阿线路中灰红莲王者
+  status: hypothesis
+  tags:
+  - 妥协场
+  - 灰流丽
+  updated: '2026-12-29'
+  parent_route: R-RB-001
+  fork_after_step: 4
+  opening:
+    required:
+    - 白阿
+    conditional_extender: 栗球兽卫
+  prerequisites:
+  - 红莲王者已成功同调
+  - 其检索被灰，无其他已确认桥接
+  steps:
+  - 若栗球兽卫已在手：直接进入 R-RB-001 第6步。
+  - 否则停止依赖红莲检索的部分，检查白界龙结束阶段与白圣女回手是否合法；保留红莲王者与手牌干扰。
+  endpoint:
+    self_turn_end:
+    - 红莲王者（若未被移除）
+    - 可能的结束阶段资源
+    unresolved:
+    - 仅白阿时是否能额外桥接取决于实战卡组；不保证黑混沌。
+  evidence:
+  - S-SERVER
+  - S-USER
+  applicability:
+    format_refs:
+    - F-MD-2026-12
+    deck_revision_ids: []
+    banlist_version: null
+    recheck_on_change: true
+- id: R-RB-003
+  deck: D-MD-ROLAD-BRANDED
+  title: 白阿吃增殖的G后分支
+  status: hypothesis
+  tags:
+  - 妥协场
+  - 增殖的G
+  updated: '2026-12-29'
+  parent_route: R-RB-001
+  fork_after_step: 1
+  opening:
+    required:
+    - 白阿
+    conditional_extender: 手上额外栗球兽卫/两颗心灵/其他防御
+  prerequisites:
+  - G已结算
+  - 确认白阿是否已经特招、对手已抽多少
+  steps:
+  - 若G在白阿自身特招前结算且白阿必须结算：记录首抽。
+  - 后续白阿②若可选择则比较停在白阿与继续到红莲王者价值；白圣女及红莲王者分别增加抽牌事件。
+  - 若已手持栗球兽卫，可优先用后场路径或保命模式，减少继续特招。
+  - 结束阶段处理可用烙印资源；对手回合再考虑仪式。
+  endpoint:
+    self_turn_end:
+    - 依合法状态保留白阿/已落地怪兽
+    - 可用后场与手坑
+    unresolved:
+    - 确切最小终场与白阿②是否选发待核。
+  evidence:
+  - S-USER
+  - S-SERVER
+  applicability:
+    format_refs:
+    - F-MD-2026-12
+    deck_revision_ids: []
+    banlist_version: null
+    recheck_on_change: true
+- id: R-RB-004
+  deck: D-MD-ROLAD-BRANDED
+  title: 两颗心灵首次检索吃灰或锁鸟
+  status: hypothesis
+  tags:
+  - 妥协场
+  - 灰流丽
+  - 锁鸟
+  updated: '2026-12-29'
+  parent_route: R-RB-001
+  fork_after_step: 7
+  opening:
+    required:
+    - 白阿
+  prerequisites:
+  - 栗球兽卫已盖放两颗心灵
+  - ①被无效或无法再合法检索
+  steps:
+  - 停止计划中的骸骨恶魔送墓，不虚构未拿到的弃牌。
+  - 检查是否另有仪式怪兽+仪式魔法可用，或既有骸骨恶魔可通过其他合法手段送墓。
+  - 保留两颗心灵；待对手抽牌阶段使用新回合①（若卡仍在场且合法）。
+  endpoint:
+    self_turn_end:
+    - 已有红莲王者和两颗心灵
+    - 烙印结束阶段资源待验证
+    unresolved:
+    - 无额外手牌时无保证仪式终端。
+  evidence:
+  - S-SERVER
+  - S-USER
+  applicability:
+    format_refs:
+    - F-MD-2026-12
+    deck_revision_ids: []
+    banlist_version: null
+    recheck_on_change: true
+- id: R-RB-005
+  deck: D-MD-ROLAD-BRANDED
+  title: 白圣女／阿不思桥接路线待补
+  status: incomplete
+  tags:
+  - 启动
+  - 无干扰
+  updated: '2026-12-29'
+  opening:
+    required:
+    - 白圣女或阿不思（区分准确卡名后拆分）
+  prerequisites:
+  - 公开构筑报告部分白圣女起手需要额外光/暗怪兽；服务器牌表未知
+  steps:
+  - 查询该卡及相关额外卡真实文本。
+  - 检查是否能进入同调8或 Granguignol 送墓，再进入骸骨恶魔/仪式轴。
+  endpoint:
+    unresolved:
+    - 尚无完整步骤，不承诺具体终场。
+  evidence:
+  - S-RB3
+  applicability:
+    format_refs:
+    - F-MD-2026-12
+    deck_revision_ids: []
+    banlist_version: null
+    recheck_on_change: true
+- id: R-RB-006
+  deck: D-MD-ROLAD-BRANDED
+  title: 骸骨恶魔回收被墓地干扰
+  status: hypothesis
+  tags:
+  - 妥协场
+  - 屋敷童
+  - DD乌鸦
+  - 深渊兽
+  updated: '2026-12-29'
+  parent_route: R-RB-001
+  fork_after_step: 8
+  opening:
+    required:
+    - 白阿
+  prerequisites:
+  - 骸骨恶魔与仪式魔法已送墓
+  - 对手干扰其一或回收效果
+  steps:
+  - 明确被除外的是仪式、骸骨恶魔还是栗球兽卫；分开评估。
+  - 若回收不成立，检查手中是否另有仪式魔法；若栗球兽卫消失，检查其他足够等级的祭品。
+  - 保留两颗心灵后续换形和烙印结束阶段资源。
+  endpoint:
+    unresolved:
+    - 终场取决于被干扰卡及剩余资源。
+  evidence:
+  - S-SERVER
+  applicability:
+    format_refs:
+    - F-MD-2026-12
+    deck_revision_ids: []
+    banlist_version: null
+    recheck_on_change: true
+- id: R-ROLAD-001
+  deck: D-MD-ROLAD
+  title: 栗球兽卫一张起手：两颗心灵进入仪式
+  status: hypothesis
+  tags:
+  - 标准场
+  - 无干扰
+  updated: '2026-12-29'
+  opening:
+    required:
+    - 栗球兽卫
+    requirement_note: 其他必要目标必须还在卡组；是否能完整后续取决于实际构筑。
+  prerequisites:
+  - 两颗心灵、骸骨恶魔、仪式及两种仪式怪兽可用
+  steps:
+  - 栗球兽卫弃自身盖放两颗心灵。
+  - 两颗心灵①检索骸骨恶魔并弃它。
+  - 骸骨恶魔送墓仪式魔法并检索黑混沌。
+  - 墓地仪式②回收自身和骸骨恶魔。
+  - 仪式①除外栗球兽卫作为全素材，召唤黑混沌。
+  endpoint:
+    self_turn_end:
+    - 两颗心灵
+    - 黑混沌
+    followup:
+    - 手牌骸骨恶魔
+    - 黑混沌特招诱发按实际目标决定
+    unresolved:
+    - 此路线未用服务器回放完整验证。
+  defense: 两颗心灵①与骸骨恶魔②是候选阻抗位；前者停则通常没法进入后续检索。
+  evidence:
+  - S-SERVER
+  - S-SKULL
+  - S-USER
+  applicability:
+    format_refs:
+    - F-MD-2026-12
+    deck_revision_ids: []
+    banlist_version: null
+    recheck_on_change: true
+- id: R-ROLAD-002
+  deck: D-MD-ROLAD
+  title: 两颗心灵+可用祭品起手
+  status: hypothesis
+  tags:
+  - 标准场
+  - 无干扰
+  updated: '2026-12-29'
+  opening:
+    required:
+    - 两颗心灵
+    - 能组成仪式要求的可用祭品或栗球兽卫
+    optional:
+    - 额外起动或弃牌
+  prerequisites:
+  - 骸骨恶魔和仪式可用；确切祭品等级与区域满足文本
+  steps:
+  - 两颗心灵检索骸骨恶魔并弃置。
+  - 骸骨恶魔将仪式魔法送墓，取得仪式怪兽。
+  - 回收仪式与骸骨恶魔。
+  - 按祭品条件仪式召唤；若召唤有诱发则重新评估回收目标。
+  endpoint:
+    self_turn_end:
+    - 两颗心灵
+    - 合法仪式终端
+    unresolved:
+    - 只有两颗心灵且无可用仪式素材，不能直接保证仪式召唤。
+  evidence:
+  - S-SERVER
+  - S-SKULL
+  applicability:
+    format_refs:
+    - F-MD-2026-12
+    deck_revision_ids: []
+    banlist_version: null
+    recheck_on_change: true
+- id: R-ROLAD-003
+  deck: D-MD-ROLAD
+  title: G下压缩到仪式后场与单终端
+  status: hypothesis
+  tags:
+  - 妥协场
+  - 增殖的G
+  updated: '2026-12-29'
+  parent_route: R-ROLAD-001
+  fork_after_step: 4
+  opening:
+    required:
+    - 栗球兽卫
+  prerequisites:
+  - 对手G结算
+  - 两颗心灵与仪式资源已取得
+  steps:
+  - 核对未发生特招前的资源获取；若未受阻，不需要为检索给G抽牌。
+  - 视已有素材与后续手坑判断是否付出一次仪式特招，或先保留资源。
+  - 下一回合按合法时点以两颗心灵换形/取得资源。
+  endpoint:
+    self_turn_end:
+    - 两颗心灵
+    - 条件化仪式终端
+    unresolved:
+    - 无固定最优点：依手牌及对手牌组。
+  evidence:
+  - S-SERVER
+  applicability:
+    format_refs:
+    - F-MD-2026-12
+    deck_revision_ids: []
+    banlist_version: null
+    recheck_on_change: true
+- id: R-DINO-001
+  deck: D-MD-DINO
+  title: 恐啡肽领域单卡 → 两次减半建立Rexterm
+  status: guide_reported
+  tags:
+  - 标准场
+  - 跨回合
+  - 无干扰
+  updated: '2026-12-29'
+  opening:
+    required:
+    - 已盖放 Domain
+    first_or_second: 先攻
+  prerequisites:
+  - 主要阶段，陷阱可发动
+  - 卡组有两种融合素材及额外融合怪；初始LP8000
+  steps:
+  - 支付4000 LP，用卡组 Therizia + Diplos 融合 Kentregina。
+  - Kentregina 支付2000 LP并除外墓地 Domain，复制其融合效果。
+  - 使用场上 Kentregina 和卡组可用恐啡肽怪兽融合 Rexterm。
+  endpoint:
+    self_turn_end:
+    - 实际发生在可发动陷阱的主要阶段
+    opponent_draw_end:
+    - 不在抽牌阶段完成
+    interaction:
+    - Rexterm 怪兽发动限制
+    followup:
+    - 墓地陷阱/融合素材按去向处理
+    LP: 2000
+  defense: 关键候选阻抗是初次卡组融合及复制融合效果；具体灰流丽合法性查实际提示。
+  evidence:
+  - S-DINO
+  applicability:
+    format_refs:
+    - F-MD-2026-12
+    deck_revision_ids: []
+    banlist_version: null
+    recheck_on_change: true
+- id: R-DINO-002
+  deck: D-MD-DINO
+  title: 恐啡肽狂飙直接Rexterm
+  status: guide_reported
+  tags:
+  - 最小场
+  - 跨回合
+  - 无干扰
+  updated: '2026-12-29'
+  opening:
+    required:
+    - 已盖放 Frenzy
+  prerequisites:
+  - 对方主要阶段
+  - 卡组有本家怪兽，额外有本家融合素材和 Rexterm
+  - 初始LP8000
+  steps:
+  - 发动 Frenzy 支付一半LP。
+  - 卡组本家怪兽 + 额外本家融合怪，直接融合 Rexterm。
+  endpoint:
+    interaction:
+    - Rexterm（LP4000时限制范围较2000窄）
+    LP: 4000
+    followup:
+    - 保留其它后场；按当前局面使用Rexterm主动效果进一步降低LP。
+  evidence:
+  - S-DINO
+  applicability:
+    format_refs:
+    - F-MD-2026-12
+    deck_revision_ids: []
+    banlist_version: null
+    recheck_on_change: true
+- id: R-DINO-003
+  deck: D-MD-DINO
+  title: 狂飙走Kentregina再复制狂飙
+  status: guide_reported
+  tags:
+  - 标准场
+  - 跨回合
+  - 无干扰
+  updated: '2026-12-29'
+  opening:
+    required:
+    - 已盖放 Frenzy
+  prerequisites:
+  - 对手主要阶段
+  - 额外含 Kentregina、Rexterm、可用的两个额外融合素材
+  - 卡组素材充足
+  steps:
+  - 狂飙支付一半LP，卡组+额外作为素材融合 Kentregina。
+  - Kentregina 再支付一半并除外墓地狂飙，复制融合效果。
+  - 再使用卡组+额外素材融合 Rexterm（不要错误使用场上Kentregina作为狂飙素材）。
+  endpoint:
+    interaction:
+    - Kentregina
+    - Rexterm
+    LP: 2000
+    followup:
+    - 额外消耗较多；检查额外剩余数量。
+  evidence:
+  - S-DINO
+  applicability:
+    format_refs:
+    - F-MD-2026-12
+    deck_revision_ids: []
+    banlist_version: null
+    recheck_on_change: true
+- id: R-DINO-004
+  deck: D-MD-DINO
+  title: Therizia启动与双融合陷阱抗灰
+  status: guide_reported
+  tags:
+  - 启动
+  - 妥协场
+  - 灰流丽
+  updated: '2026-12-29'
+  opening:
+    required:
+    - Therizia
+    optional:
+    - Domain
+    - Frenzy
+  prerequisites:
+  - 通常或特招成功时能使用其盖放效果
+  - 另一融合陷阱需要已在手或已盖
+  steps:
+  - 召唤Therizia，盖放需要的本家陷阱；通常不得立即发动刚盖的普通陷阱。
+  - 若双方融合陷阱均可用，先考虑Domain引导干扰，保留Frenzy直接落Rexterm。
+  - 若Domain未被阻断可先建Kentregina，再按场面选Frenzy；若被灰则以实际剩余LP重算。
+  endpoint:
+    interaction:
+    - 条件化Rexterm与额外后场
+    unresolved:
+    - 只有Therizia而其效果被无效，不保证有融合陷阱。
+  evidence:
+  - S-DINO
+  applicability:
+    format_refs:
+    - F-MD-2026-12
+    deck_revision_ids: []
+    banlist_version: null
+    recheck_on_change: true
+- id: R-BE-001
+  deck: D-MD-BLUE
+  title: 原石起动+贤士：进入精灵龙与原石后场
+  status: guide_reported
+  tags:
+  - 标准场
+  - 无干扰
+  - 原石变体
+  updated: '2026-12-29'
+  opening:
+    required:
+    - Primite Dragon Ether Beryl 或 Lordly Lode访问
+    - Sage with Eyes of Blue 或可访问贤士的启动
+    optional:
+    - Wishes所需可弃手牌
+  prerequisites:
+  - 原石、贤士、少女、真之光、灵庙、祈愿、咆哮和额外精灵龙等可用
+  - 留足青眼白龙在卡组/墓地
+  steps:
+  - 通常召唤Beryl，取得原石永续；永续搜索Drillbeam。
+  - 将Beryl连接为 Spirit with Eyes of Blue，取得 Mausoleum of White。
+  - 灵庙提供额外通常召唤贤士；贤士取得少女。
+  - 少女放置真之光；真之光盖放祈愿。
+  - 祈愿付弃牌费用取得合适调整及咆哮；咆哮特招青眼白龙。
+  - 贤士与青眼白龙做9星Blue-Eyes Spirit Dragon；按资源情况处理连接怪复活青眼及少女墓地特招。
+  - 后续同调/精灵龙换出其他光龙需逐卡核对并补为独立分支。
+  endpoint:
+    self_turn_end:
+    - 至少目标为青眼精灵龙与原石后场
+    - 真之光与墓地资源
+    unresolved:
+    - 完整多精灵龙最大场需核对当前额外卡配置与特殊召唤限制。
+  evidence:
+  - S-BE1
+  - S-BE2
+  - S-BE3
+  applicability:
+    format_refs:
+    - F-MD-2026-12
+    deck_revision_ids: []
+    banlist_version: null
+    recheck_on_change: true
+- id: R-BE-002
+  deck: D-MD-BLUE
+  title: 贤士+青眼可用复活素材：早停精灵龙
+  status: hypothesis
+  tags:
+  - 妥协场
+  - 增殖的G
+  updated: '2026-12-29'
+  opening:
+    required:
+    - 可用1星调整
+    - 可合法登场的青眼白龙
+  prerequisites:
+  - 额外可用Blue-Eyes Spirit Dragon
+  - 未受龙族/额外种类不兼容限制
+  steps:
+  - 只做形成9星同调所必需的召唤。
+  - 如果对方G已结算，比较停在现有青眼和继续同调所带来的额外抽卡。
+  - 精灵龙成立后保留其墓地无效及换出选项，避免非必要继续展开。
+  endpoint:
+    interaction:
+    - 青眼精灵龙视场面提供墓地阻抗
+    unresolved:
+    - 依青眼登场方式，不能声称固定抽牌数。
+  evidence:
+  - S-BE2
+  - S-BE3
+  applicability:
+    format_refs:
+    - F-MD-2026-12
+    deck_revision_ids: []
+    banlist_version: null
+    recheck_on_change: true
+- id: R-BE-003
+  deck: D-MD-BLUE
+  title: 原石双启动被灰时的桥接判断
+  status: hypothesis
+  tags:
+  - 妥协场
+  - 灰流丽
+  - 无限泡影
+  updated: '2026-12-29'
+  parent_route: R-BE-001
+  fork_after_step: 1
+  opening:
+    required:
+    - 原石起动
+    - 贤士起动
+  prerequisites:
+  - 原石检索/设置或后续连接检索被阻断；先核对确切卡效是否属于灰窗口
+  steps:
+  - 通常召唤已消耗时，优先检查能否连接取得追加通常召唤；不要无条件正常召唤贤士。
+  - 若灵庙未取得而已有其他青眼启动，转为青眼单轴；若无启动停止。
+  endpoint:
+    unresolved:
+    - 实际终场需按哪一张效果被无效、手上是否有少女或祈愿分支。
+  evidence:
+  - S-BE2
+  applicability:
+    format_refs:
+    - F-MD-2026-12
+    deck_revision_ids: []
+    banlist_version: null
+    recheck_on_change: true
+- id: R-DM-001
+  deck: D-MD-DM
+  title: 黑魔导阵+永远之魂循环
+  status: hypothesis
+  tags:
+  - 标准场
+  - 跨回合
+  - 控制
+  updated: '2026-12-29'
+  opening:
+    required:
+    - 黑魔导阵可用
+    - 永远之魂已盖可用
+    - 黑魔导可合法特招
+  prerequisites:
+  - 无封锁，卡名/召唤对象满足效果
+  steps:
+  - 建立黑魔导阵与永远之魂。
+  - 对手有关键可除外目标时，以永远之魂特招黑魔导。
+  - 在召唤成功的合法诱发窗口发动阵的除外。
+  endpoint:
+    interaction:
+    - 阵的目标除外
+    - 永远之魂复活与保护
+    followup:
+    - 下一回合继续循环
+    unresolved:
+    - 本条是资源组合，不是单卡完整展开。
+  defense: 持续破坏/除外阵或永远之魂；先判断对手是否有替代保护与永远之魂离场代价。
+  evidence:
+  - S-DM2
+  applicability:
+    format_refs:
+    - F-MD-2026-12
+    deck_revision_ids: []
+    banlist_version: null
+    recheck_on_change: true
+- id: R-DM-002
+  deck: D-MD-DM
+  title: 黑魔导光暗混合：桥接与妥协路线待取得
+  status: incomplete
+  tags:
+  - 混轴
+  - 锁鸟
+  - 妥协场
+  updated: '2026-12-29'
+  opening:
+    required:
+    - DM启动或ROLAD启动
+    requirement_note: 公开构筑不等同服务器 MD黑魔导。
+  prerequisites:
+  - 确认混轴及额外配置后才启用
+  steps:
+  - 若光暗引擎已成立，参考E-ROLAD的共同前缀。
+  - 若先走DM轴，记录从DM转仪式的实际桥接；被阻断时寻找另一轴剩余可用资源。
+  endpoint:
+    unresolved:
+    - 无完整起手至终场路线；待实际服务器卡表或完整攻略。
+  evidence:
+  - S-DM1
+  - S-DM2
+  applicability:
+    format_refs:
+    - F-MD-2026-12
+    deck_revision_ids: []
+    banlist_version: null
+    recheck_on_change: true
+- id: R-SS-001
+  deck: D-MD-STRIKER
+  title: 零衣控制：雫空结束阶段检索
+  status: guide_reported
+  tags:
+  - 最小场
+  - 控制
+  - 无干扰
+  updated: '2026-12-29'
+  opening:
+    required:
+    - 零衣或合法的本家连接启动
+    first_or_second: 先攻
+  prerequisites:
+  - 雫空可用且检索卡在卡组，墓地同名条件满足
+  steps:
+  - 用本家启动建立闪刀连接怪并维持主怪兽区空位。
+  - 回合末保持雫空在场；发动结束阶段检索可用闪刀魔法。
+  endpoint:
+    self_turn_end:
+    - 雫空
+    - 检索的交闪或所需阻抗（根据墓地同名与卡组余量）
+    followup:
+    - 零衣资源和后续交闪循环
+  evidence:
+  - S-SS1
+  applicability:
+    format_refs:
+    - F-MD-2026-12
+    deck_revision_ids: []
+    banlist_version: null
+    recheck_on_change: true
+- id: R-SS-002
+  deck: D-MD-STRIKER
+  title: 后手Hayate送墓→Kagari回收
+  status: hypothesis
+  tags:
+  - 后手解场
+  - 返场
+  updated: '2026-12-29'
+  opening:
+    required:
+    - 能合法建立闪刀连接并进入战斗阶段
+  prerequisites:
+  - 相关连接怪可用、能够完成战斗、当前限制允许二次连接
+  steps:
+  - Hayate在合法战斗后送墓需要的资源，若已持有交闪则考虑其他魔法/零衣等目标。
+  - 主要阶段2视局面用Kagari回收想要的墓地闪刀魔法。
+  - 确认主怪兽区条件后使用魔法解场/积累资源；必要时最后换雫空。
+  endpoint:
+    followup:
+    - 回收资源及结束阶段检索
+    unresolved:
+    - 非完整斩杀线；视对手场、墓地和新版连接怪更新。
+  evidence:
+  - S-SS1
+  applicability:
+    format_refs:
+    - F-MD-2026-12
+    deck_revision_ids: []
+    banlist_version: null
+    recheck_on_change: true
+- id: R-PILE-001
+  deck: D-PUBLIC-ROLAD-PILE
+  title: 光恶魔+仪式启动：刻魔桥接骸骨恶魔（前缀）
+  status: incomplete
+  tags:
+  - 混轴
+  - 启动
+  - 无干扰
+  updated: '2026-12-29'
+  opening:
+    required:
+    - 任意可用光恶魔启动（例Weiss）
+    - 任意仪式启动（例栗球兽卫）
+  prerequisites:
+  - 该60卡公开混合构筑；刻魔Sequence和Aerial Eater在额外
+  steps:
+  - 通常召唤光恶魔并连接Requiem。
+  - 沿刻魔线路到Sequence（中间步骤需补记）。
+  - Sequence回收融合素材并召唤Aerial Eater，后者送墓骸骨恶魔。
+  - 转入仪式送墓/检索流程；具体后续视已用资源。
+  endpoint:
+    unresolved:
+    - 未获得完整路线和最终场；只作混轴识别及桥接提示。
+  evidence:
+  - S-PILE
+  applicability:
+    format_refs:
+    - F-MD-2026-12
+    deck_revision_ids: []
+    banlist_version: null
+    recheck_on_change: true
+matchups:
+- id: MU-ROLAD
+  against_engine: E-ROLAD
+  recognize: 栗球兽卫→两颗心灵→骸骨恶魔等；继续查对方其他引擎。
+  deny:
+  - 阻断首次必要怪兽检索
+  - 移除两颗心灵阻断循环（注意可连锁和保护）
+  - 墓地干扰切仪式回收或材料，先算是否有第二启动
+  preserve: 无明确对方牌表时不要默认只有一张仪式。
+  counter_play: 对方能在抽牌阶段检索，锁鸟可能不及时；仪式终端回手换形可能避开对象效果。
+  priority: high
+- id: MU-RB
+  against_deck: D-MD-ROLAD-BRANDED
+  recognize: 白阿/白界龙与光暗仪式共同出现。
+  deny:
+  - 红莲王者或深红检索是跨轴桥，先确认是否有其他访问
+  - 若已进入仪式轴，切长期循环而非仅移除一只怪兽
+  - 保留解结束阶段落圣/冰剑龙的方式（其实际出现需确认）
+  caution: 白阿送额外不自动构成灰的从主卡组送墓条件。
+- id: MU-DINO
+  against_engine: E-DINO
+  recognize: 本家怪兽盖陷阱或多后场提示；确认是否纯恐啡肽。
+  deny:
+  - 阻止卡组融合进入Kentregina/Rexterm
+  - 阻止或移除Rexterm的发动限制
+  - 考虑次元障壁宣言融合（在合法时点）
+  caution: Rexterm是限制对方场上怪兽发动；非全域技能封锁。低LP也有墓地防伤、栗球兽卫等保护；禁止只按表面攻击力估计必杀。
+  escape: 若场上怪兽发动受限，优先评估魔陷、手牌/墓地效果、非发动型处理、降低其效果或改变LP。
+- id: MU-BLUE
+  against_engine: E-BLUE
+  recognize: 贤士/白之少女/青眼白龙；再判是否原石。
+  deny:
+  - 矛盾资源集中在追加通召、少女复活、青眼特殊召唤等桥接
+  - 检查对方精灵龙墓地无效及换形次数
+  - 分离真之光、原石永续和怪兽终端的价值
+  caution: 先确认后场保护；不要被巨大攻击力误导把白龙本体视为最高优先级。
+- id: MU-DM
+  against_engine: E-DM
+  recognize: 黑魔导、阵、永远之魂；是否另混仪式或其他轴未确认。
+  deny:
+  - 切阵循环触发
+  - 处理永远之魂、黑魔导保护和复活
+  - 有混轴时要为另一轴保留干扰
+- id: MU-SS
+  against_engine: E-STRIKER
+  recognize: 零衣、闪刀魔法、连接怪；可混仪式。
+  deny:
+  - 阻断交闪的检索/抽牌
+  - 处理Kagari回收、雫空结束检索与零衣墓地复活
+  - 管理其墓地魔法数（尤其三张门槛）
+  caution: 不要把主怪兽区留怪与额外怪兽区混淆；新卡与混轴可能改变经典条件。
+research_queue:
+  priorities:
+  - id: Q-001
+    priority: P0
+    task: 补齐 R-RB-001 的白阿/白圣女/白界龙/落圣/黑阿/冰剑龙的卡号及触发，核对第15步仪式可送目标；记录实际终场。
+    status: pending
+  - id: Q-002
+    priority: P0
+    task: 开房时保存实际禁限表名称、版本、服务器卡组快照；不自行猜服务器牌表。
+    status: pending
+  - id: Q-003
+    priority: P0
+    task: 每个服务器构筑至少一条无干扰与各主要手坑的合法妥协路线，从实战逐步验证。
+    status: pending
+  - id: Q-004
+    priority: P1
+    task: 补光暗：栗球兽卫、两颗心灵、骸骨恶魔、仪式魔法、仪式怪兽及白阿任意两卡组合；状态去重。
+    status: pending
+  - id: Q-005
+    priority: P1
+    task: 补恐啡肽灰/泡影/后场清除下资源取舍，低LP及墓地陷阱伤害保护。
+    status: pending
+  - id: Q-006
+    priority: P1
+    task: 补青眼12月具体最大场、纯青眼/原石差异与额外卡精确动作。
+    status: pending
+  - id: Q-007
+    priority: P1
+    task: 补闪刀最新连接怪、光暗混轴和黑魔导最新DM/ROLAD桥接，同时保留纯构筑分支。
+    status: pending
+  - id: Q-008
+    priority: P2
+    task: 按当月竞技环境添加巳剑光暗、三幻魔光暗、VS K9、Yummy等公开变体；先标候选，不伪造全量攻略。
+    status: pending
+  coverage: 全量不是穷举5张任意起手：按等价启动、冗余件、费用、阻抗序列和额外条件做代表类；对不可判定分支补实战。
+reviews:
+- id: REV-0001
+  duelId: c9681966
+  date: '2026-12-29'
+  result: unknown
+  reasonText: null
+  known: state显示idle；没有残局、完整牌谱或胜负证据。
+  learning:
+  - 不能用之前对话片段伪造回放；待下一局自动记录本局公开行动与结果。
+  used_routes: []
+  events: []
+review_template:
+  required:
+  - id
+  - duelId
+  - date
+  - format
+  - banlist_version
+  - self_deck
+  - opponent_candidates
+  - opening_known
+  - used_routes
+  - result
+  - reasonText
+  - events
+  - lessons
+  - self_deck_revision_id
+  - format_ref
+  - seat_label
+  event:
+    turn: null
+    phase: null
+    observed_action: null
+    card_code: null
+    plan_submitted: null
+    referee_outcome: null
+    route: null
+    deviation: null
+  lesson:
+    type: null
+    evidence: null
+    decision: null
+    counterfactual: null
+    update_ids: []
+    type_examples:
+    - strategy_error
+    - deck_issue
+    - variance
+    - referee_ruling
+    - tool_error
+sources:
+  S-USER:
+    type: user_route
+    date: '2026-12-29'
+    description: 本会话用户提供MD光与暗烙印白阿最大场及MCP约定。
+  S-SERVER:
+    type: server_card
+    date: '2026-12-29'
+    description: YuGiOh_Duel card：两颗心灵、栗球兽卫、光与暗的仪式、红莲王者、魔法效果之剑真实服务器返回；白阿等简称未命中。
+  S-SKULL:
+    type: public_card
+    date: '2026-12-29'
+    url: https://www.masterduelmeta.com/cards/Skull%20Archfiend%20of%20Chaos
+    description: 骸骨恶魔英文卡片效果。
+  S-OFFICIAL:
+    type: official_card
+    date: '2026-12-29'
+    url: https://www.db.yugioh-card.com/yugiohdb/card_search.action?cid=22976&ope=2
+    description: Konami官方卡片数据库，黑混沌与相关卡。
+  S-RB1:
+    type: public_deck
+    date: 2026-12
+    url: https://ygoprodeck.com/deck/rolad-branded-december-2026-masterduel-748851
+    description: 12月42卡ROLAD Branded构筑说明；仅辅助理解，并非服务器列表。
+  S-RB2:
+    type: public_deck
+    date: '2026-12-21'
+    url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/branded-chaos-ritual/sylveon-pokemon/5cfbA
+    description: Master I混轴示例，讨论抽牌阶段检索、单张仪式和后场干扰。
+  S-RB3:
+    type: public_deck
+    date: '2026-12-06'
+    url: https://www.masterduelmeta.com/top-decks/master-v/december-2026/branded-chaos-ritual/dieserjojo/NlqZk
+    description: 40卡示例，讨论Albaz/Ecclesia/Cartesia桥接条件及额外选择。
+  S-DINO:
+    type: guide
+    date: 2026-10
+    url: https://www.masterduelmeta.com/articles/guides/dinomorphia-grumbles
+    description: 恐啡肽主轴融合路线与陷阱互动；旧于12月，需要验证合法性。
+  S-BE1:
+    type: public_deck
+    date: '2026-12-10'
+    url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/blue-eyes/juli%C3%A1nwing01/0b6RJ
+    description: 原石青眼Master I构筑与光暗对抗概况。
+  S-BE2:
+    type: guide
+    date: '2026-09-27'
+    url: https://gamobo.wordpress.com/2026/09/27/yu-gi-oh-master-duel-pilots-handbook-blue-eyes-white-dragon/
+    description: 原石及贤士双起动前缀，旧表参考。
+  S-BE3:
+    type: public_combo
+    date: '2026-06-07'
+    url: https://www.masterduelmeta.com/combo/6a25855603ddece2fe550f26
+    description: 祈愿展开及墓地干扰注意点；不视为当前服务器实测。
+  S-DM1:
+    type: public_deck
+    date: '2026-12-28'
+    url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/dark-magician-chaos-ritual/aquacust/7oIw-
+    description: 黑魔导仪式当前环境公开构筑。
+  S-DM2:
+    type: public_deck
+    date: '2026-12-10'
+    url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/dark-magician-chaos-ritual/gohanblanco/SP4ji
+    description: 黑魔导阵/永远之魂与仪式混轴示例。
+  S-SS1:
+    type: guide
+    date: '2022'
+    url: https://www.masterduelmeta.com/articles/guides/sky-striker-spook
+    description: 经典闪刀资源循环；非最新额外卡配置。
+  S-SS2:
+    type: public_deck
+    date: '2026-12-27'
+    url: https://www.masterduelmeta.com/top-decks/rating-duels/december-2026/sky-striker/skystriker2025/FAaPa
+    description: 12月光暗闪刀60卡变体实例。
+  S-PILE:
+    type: public_deck
+    date: '2026-12-29'
+    url: https://www.masterduelmeta.com/top-decks/master-v/december-2026/lightsworn/kazegaara/lTIFy
+    description: 光道/刻魔/巳剑/光暗60卡报告。
+  S-RES:
+    type: public_deck
+    date: '2026-12-06'
+    url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/resonators/sansan_7241111/1hOr3
+    description: 共鸣者光暗仪式公开构筑。
+  S-META:
+    type: meta_index
+    date: '2026-12-29'
+    url: https://www.masterduelmeta.com/tier-list
+    description: 动态排行仅用于添加研究候选；页面已经显示2027-01-08禁限变化预告，不能把未来禁限表当当前表。
+changelog:
+- revision: 0.1.0
+  date: '2026-12-29'
+  change: 初始化策略库、MCP操作约定、6个服务器构筑及公开候选、白阿原始路线与妥协分支、卡片核对、通用判断、来源及待补。
+- revision: 0.2.0
+  date: '2026-12-29'
+  change: 迁移结构版本1.1；保留原策略及ID，新增环境、构筑快照、实验、盲打隔离和并发合并；移除重复工具协议。
+protocol:
+  authority: current_session_instructions
+  tool_schema: runtime
+  referee: actual_legal_options_and_results
+formats:
+  F-MD-2026-12:
+    format: MD
+    environment: 2026-12 MD（用户指定月份；服务器实际禁限表版本尚未取得）
+    banlist_version: null
+    status: unconfirmed
+  F-OCG-UNKNOWN:
+    format: OCG
+    banlist_version: null
+    status: unconfirmed
+historical_observations:
+- read: '2026-12-29'
+  duelId: c9681966
+  status: idle
+  result: unknown
+  banlist: null
+  note: 当前仅有 idle/unknown，不能凭历史会话重建旧局牌谱或计算胜率。
+deck_revisions: {}
+experiments: {}
+deck_revision_template:
+  deck_id: null
+  parent_revision_id: null
+  server_name: null
+  deck_version: null
+  format_ref: null
+  banlist_version: null
+  captured_at: null
+  cards:
+    main: null
+    extra: null
+    side: null
+  changes:
+    added: []
+    removed: []
+  hypothesis: null
+  tradeoffs: null
+  sources: []
+  validation:
+    legal: null
+    validated_at: null
+  notes: 历史快照不可覆盖；null 表示未知，不代表空牌组。
+experiment_template:
+  objective: null
+  baseline_revision_id: null
+  candidate_revision_id: null
+  hypothesis: null
+  format_ref: null
+  banlist_version: null
+  review_ids: []
+  metrics:
+    win_rate:
+      numerator: 0
+      denominator: 0
+    brick_rate:
+      numerator: 0
+      denominator: 0
+    starter_rate:
+      numerator: 0
+      denominator: 0
+    interruption_recovery_rate:
+      numerator: 0
+      denominator: 0
+    compromise_board_rate:
+      numerator: 0
+      denominator: 0
+    going_second_break_rate:
+      numerator: 0
+      denominator: 0
+    followup_rate:
+      numerator: 0
+      denominator: 0
+    misplay_rate:
+      numerator: 0
+      denominator: 0
+    tool_error_rate:
+      numerator: 0
+      denominator: 0
+  unknown_results: 0
+  status: planned
+  conclusion: null
+  notes: 按唯一对局及席位去重；未知结果不进入胜率分母；记录先后攻、对手、样本量与指标定义；单局不能证明因果。
+blind_play_policy:
+  freeze_before_selection: true
+  during_match: 仅使用冻结的通用知识及本席位合法可见信息；禁止读取其他会话、本局新增共享记录、历史版本中的本局私有信息；若无法隔离则停止共享读取。
+  private_notes: 本局私有记录仅留各自会话，赛后确认结束且允许共享才合并。
+  credentials: 任何时候不保存 seatKey 或其他凭证。
+merge_policy:
+  base_revision_required: true
+  stable_ids: true
+  procedure:
+  - 读取最新完整文件并记录基础版本及内容哈希。
+  - 按稳定 ID 三方合并；保留其他会话新增记录；同字段冲突不得静默覆盖。
+  - 优先使用存储端原子版本检查；无此能力时重新读取核对，仍无法保证安全则仅输出独立增量，不覆盖。
+  - 保存后读回验证内容哈希、版本、语法和引用。
+  delta_template:
+    base_revision: null
+    base_sha256: null
+    upserts: []
+    conflicts: []
+  no_false_save_claim: true

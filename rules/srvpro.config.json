@@ -1,0 +1,27 @@
+{
+  "port": 7911,
+  "version": 4962,
+  "hostinfo": {
+    "lflist": 0,
+    "rule": 0,
+    "mode": 0,
+    "duel_rule": 5,
+    "no_check_deck": false,
+    "no_shuffle_deck": false,
+    "no_watch": false
+  },
+  "modules": {
+    "neos": {
+      "enabled": true,
+      "port": 7977
+    },
+    "test_mode": {
+      "watch_public_hand": false
+    },
+    "reconnect": {
+      "enabled": true,
+      "auto_surrender_after_disconnect": false,
+      "wait_time": 90000
+    }
+  }
+}
