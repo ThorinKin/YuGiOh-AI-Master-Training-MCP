@@ -1,7 +1,7 @@
 # Yu-Gi-Oh! AI 策略知识库 v0.2.0 | UTF-8
 meta:
   schema_version: '1.1'
-  revision: 0.2.2
+  revision: 0.2.3
   purpose: AI 自己操作、识别敌方构筑、查展开路线、规划手坑、记录复盘
   source_priority:
   - server_referee
@@ -293,6 +293,91 @@ cards:
   evidence:
   - S-SERVER
   - S-USER
+- id: C-95136979
+  name: 破械式鬼 萨拉
+  code: 95136979
+  aliases:
+  - Unchained Oni of Shara
+  status: card_checked
+  effects:
+    "1522191664": 双方主要阶段丢弃自身，特招手中恶魔，然后毁自己场上一张卡。
+    "1522191665": 墓地在非自身效果的破坏事件后回手或特招；后者离场回卡组底。
+  notes: 与篁配合清场；不能因自身①引起的破坏直接触发②。
+  evidence:
+  - S-MD-UC-SERVER
+- id: C-31531914
+  name: 破械式鬼 斯玛
+  code: 31531914
+  aliases:
+  - Unchained Oni of Shyma
+  status: card_checked
+  effects:
+    "504510624": 通常召唤特招卡组另一4星以下破械，然后毁己方一卡；恶魔族自肃。
+    "504510625": 被非同名效果或战斗破坏，从手牌/卡组特招其他破械。
+  notes: 首段灰/泡影关键窗口。
+  evidence:
+  - S-MD-UC-SERVER
+- id: C-68625623
+  name: 破械冥官 篁
+  code: 68625623
+  aliases:
+  - Unchained Zealot - Kamra
+  status: card_checked
+  effects:
+    "1098009968": 毁己方最多3张卡特招自身，按原卡种附加抽卡、变更表示、毁其他卡。
+    "1098009969": 场上被效果破坏时毁全部怪兽。
+  notes: 全场破坏包含自己。
+  evidence:
+  - S-MD-UC-SERVER
+- id: C-94014327
+  name: 破械焰魔天 阎摩
+  code: 94014327
+  aliases:
+  - Unchained Firelord of Yama
+  status: card_checked
+  effects:
+    "1504229232": 自身结束阶段复活本回合被破坏的最多2只墓地恶魔，存在时恶魔族限制。
+    "1504229234": 自身将被战斗/效果破坏时可改为毁双方其他表侧卡之一。
+  notes: 破坏代替不是无效。
+  evidence:
+  - S-MD-UC-SERVER
+- id: C-21419436
+  name: 破械神双 罗寂刹
+  code: 21419436
+  aliases:
+  - Unchained Soul of Abominable Rage
+  status: card_checked
+  effects:
+    "342710976": 对手表侧特招时，毁己方恶魔使目标直到回合末无效。
+    "342710977": 墓地自身除外，在己方连接4以上破械连接怪存在时毁发动效果的场上怪兽。
+  notes: 墓地破坏不无效，区别旧罗寂刹。
+  evidence:
+  - S-MD-UC-SERVER
+- id: C-93898740
+  name: 破械习合
+  code: 93898740
+  aliases:
+  - Unchained Hunger
+  status: card_checked
+  effects:
+    "1502379840": 以己方破械神连接怪与场上另一表侧怪为对象，只用这两只连接恶魔族。
+    "1502379841": 盖放被效果破坏后从卡组特殊召唤破械。
+  notes: 发动条件检查额外素材。
+  evidence:
+  - S-MD-UC-SERVER
+- id: C-67803035
+  name: 破械转生
+  code: 67803035
+  aliases:
+  - Reincarnation of the Unchained
+  status: card_checked
+  effects:
+    "1084848560": 发动时检索其他破械魔法或双王之械。
+    "1084848561": 墓地最多3张其他破械回卡组。
+    "1084848562": 可破坏其他己方卡至回收数量。
+  notes: 锁鸟或回收资源条件影响展开。
+  evidence:
+  - S-MD-UC-SERVER
 engines:
 - id: E-ROLAD
   name: 光暗仪式
@@ -2146,6 +2231,9 @@ changelog:
 - revision: 0.2.2
   date: 2026-12-29
   change: 2026-12 MD截图51主题进度、破械公开构筑、来源和路线
+- revision: 0.2.3
+  date: 2026-12-29
+  change: 补破械7张主要新卡真实裁判卡效与可用阻抗
 protocol:
   authority: current_session_instructions
   tool_schema: runtime
