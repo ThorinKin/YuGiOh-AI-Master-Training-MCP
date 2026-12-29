@@ -1,7 +1,7 @@
 # Yu-Gi-Oh! AI 策略知识库 v0.2.0 | UTF-8
 meta:
   schema_version: '1.1'
-  revision: 0.2.4
+  revision: 0.2.5
   purpose: AI 自己操作、识别敌方构筑、查展开路线、规划手坑、记录复盘
   source_priority:
   - server_referee
@@ -712,6 +712,7 @@ deck_index:
   - R-UC-001
   - R-UC-002
   - R-UC-003
+  - R-UC-004
   evidence:
   - S-MD-UC-20261226
   - S-MD-UC-MAHMOUD
@@ -721,6 +722,14 @@ deck_index:
   revision_ids:
   - DR-MD-UC-20261229
   server_list: public_list_imported_confirmed
+  server_validation:
+    format: MD
+    banlist_version: 2026.12.04
+    valid: true
+    verified_at: 2026-12-29
+    main_count: 40
+    extra_count: 15
+    side_count: 0
 routes:
 - id: R-RB-001
   deck: D-MD-ROLAD-BRANDED
@@ -1691,6 +1700,42 @@ routes:
     banlist_version: 2026.12.04
     recheck_on_change: true
   verification: server card text; no duel
+- id: R-UC-004
+  deck: D-MD-UNCHAINED
+  title: 吃抽卡手坑时的停牌决策与双卡候选
+  status: incomplete
+  tags:
+  - 增殖的G
+  - 妥协场
+  - 陨石
+  - 双卡
+  updated: 2026-12-29
+  opening:
+    required:
+    - 根据实际起手
+    alternatives:
+    - 阿罗汉+本家盖卡
+    - 斯玛+本家盖卡
+    - 双王之械/破械转生+本家陷阱
+  prerequisites:
+  - 核对对方抽卡效果已经结算或是否可无效；对手剩余干扰未知
+  steps:
+  - 先计数对方已抽及继续每次特召的边际代价，优先保留手中萨拉、篁及可盖本家陷阱的跨回合资源。
+  - 公共攻略报告双卡路线相较单斯玛抗陨石；目前未验证纯破械版本终场，不提交整段run_plan。
+  endpoint:
+    unresolved:
+    - 具体双卡路线与停止点需对60/40构筑、手牌及已交干扰逐步验证。
+  defense: 对手有G/茸茸时不要机械追最大场；对手牌已多时比较短终端与让牌风险。
+  evidence:
+  - S-MDM-202612-UNCHAINED-GUIDE
+  - S-MDM-202612-UNCHAINED-NOTES
+  applicability:
+    format_refs:
+    - F-MD-2026-12
+    deck_revision_ids:
+    - DR-MD-UC-20261229
+    banlist_version: 2026.12.04
+    recheck_on_change: true
 matchups:
 - id: MU-ROLAD
   against_engine: E-ROLAD
@@ -2238,6 +2283,16 @@ sources:
     date: 2026-12-26
     url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/branded-chaos-ritual/multiverse-u/pC84h
     description: 42卡公开Master I样本；作者报告Walbaz+Ecclesia→Three Champions检索Cartesia→Granguignol堆Skull Archfiend桥接光暗；未核实每张卡号及完整牌表，不等同原有43卡服务器构筑。
+  S-MDM-202612-UNCHAINED-GUIDE:
+    type: public_deck
+    date: 2026-12-13
+    url: https://www.masterduelmeta.com/top-decks/duelist-cup-dlv.-max/december-2026/unchained/riskygazelle/u8t6J
+    description: 刻魔混轴：报告斯玛单卡、双卡抗陨石路线，不能将混轴完整路线直接移植到纯破械；未实测。
+  S-MDM-202612-UNCHAINED-NOTES:
+    type: public_deck
+    date: 2026-12-26
+    url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/unchained/s-u-p-e-r/vtHN1
+    description: 破械新支持及抗抽卡手坑、锁鸟下盖放选择的玩家经验。
 changelog:
 - revision: 0.1.0
   date: '2026-12-29'
@@ -2257,6 +2312,9 @@ changelog:
 - revision: 0.2.4
   date: 2026-12-29
   change: 补充七套MD裁判独立验牌与黑魔导光暗轴核对及研究进度
+- revision: 0.2.5
+  date: 2026-12-29
+  change: 破械补充G/茸茸与陨石双卡候选，保留待验证状态
 protocol:
   authority: current_session_instructions
   tool_schema: runtime
