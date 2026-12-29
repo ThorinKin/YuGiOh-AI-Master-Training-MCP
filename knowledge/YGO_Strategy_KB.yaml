@@ -1,7 +1,7 @@
 # Yu-Gi-Oh! AI 策略知识库 v0.2.0 | UTF-8
 meta:
   schema_version: '1.1'
-  revision: 0.2.1
+  revision: 0.2.2
   purpose: AI 自己操作、识别敌方构筑、查展开路线、规划手坑、记录复盘
   source_priority:
   - server_referee
@@ -398,6 +398,30 @@ engines:
   - Fiendsmith Requiem
   - Fiendsmith Sequence
   plan: 光恶魔连接/融合桥接；能进入光暗仪式或其他墓地堆资源体系。
+- id: E-UNCHAINED
+  name: 破械
+  tags:
+  - 破坏己方卡
+  - 浮游
+  - 恶魔族
+  - 连接
+  starters:
+  - 破械式鬼 斯玛
+  - 双王之械
+  - 破械转生
+  key_cards:
+  - 31531914
+  - 95136979
+  - 68625623
+  - 24269961
+  - 67680512
+  - 94014327
+  recognition: 己方卡被破坏反而成为资源，萨拉可在双方主要阶段从手卡特招恶魔并毁己方卡。
+  restrictions: 斯玛/阿罗汉/罗鬼刹或萨巴拉的恶魔族特招限制按实际卡效区分；S:P等非恶魔不能默认可出。
+  evidence:
+  - S-MD-UC-20261226
+  - S-MD-UC-MAHMOUD
+  - S-MD-UC-SERVER
 deck_index:
 - id: D-MD-ROLAD-BRANDED
   server_name: MD光与暗烙印
@@ -586,6 +610,32 @@ deck_index:
   format_refs:
   - F-MD-2026-12
   revision_ids: []
+- id: D-MD-UNCHAINED
+  name: 破械（Unchained）
+  server_name: MD破械
+  tags:
+  - MD
+  - 破械
+  - 连接
+  - 恶魔族
+  - 2026-12
+  - 公开构筑
+  engines:
+  - E-UNCHAINED
+  discriminators: 破械式鬼萨拉/斯玛、冥官篁与自毁浮游，破械神连接；本构筑不含刻魔。
+  routes:
+  - R-UC-001
+  - R-UC-002
+  - R-UC-003
+  evidence:
+  - S-MD-UC-20261226
+  - S-MD-UC-MAHMOUD
+  - S-MD-UC-SERVER
+  format_refs:
+  - F-MD-2026-12
+  revision_ids:
+  - DR-MD-UC-20261229
+  server_list: public_list_imported_confirmed
 routes:
 - id: R-RB-001
   deck: D-MD-ROLAD-BRANDED
@@ -1455,6 +1505,107 @@ routes:
     deck_revision_ids: []
     banlist_version: null
     recheck_on_change: true
+- id: R-UC-001
+  deck: D-MD-UNCHAINED
+  title: 萨拉＋冥官篁：双方主要阶段清场
+  status: guide_reported
+  updated: 2026-12-29
+  opening:
+    required:
+    - 95136979
+    - 68625623
+  prerequisites:
+  - 双方主要阶段，手有萨拉和篁，特殊召唤合法，未受对应效果封锁
+  steps:
+  - 萨拉①从手丢弃，特招手牌篁；随后破坏自己场上篁。
+  - 篁②被效果破坏后在新连锁发动，破坏场上全部怪兽。
+  - 若篁效果成功破坏场上至少一张卡，墓地萨拉②可在之后的合法诱发窗口回手或特招；若未破坏其他卡则不能仅凭萨拉自己的破坏触发。
+  endpoint:
+    interaction:
+    - 非取对象全场怪兽破坏（也毁己方）
+    followup:
+    - 萨拉回手或特殊召唤须满足其独立触发条件
+  defense: 灰流丽不能仅因萨拉特招手牌或篁破坏全场而连锁；可考虑无效篁②、阻止手牌特招/墓地效果、非破坏耐性等，按实际连锁。
+  execution:
+    ready: false
+    reason: 卡效核对及公开报告支持，未用对局逐步回放。
+  evidence:
+  - S-MD-UC-MAHMOUD
+  - S-MD-UC-SERVER
+  applicability:
+    format_refs:
+    - F-MD-2026-12
+    deck_revision_ids:
+    - DR-MD-UC-20261229
+    banlist_version: 2026.12.04
+    recheck_on_change: true
+  verification: public report + server card text; no duel
+- id: R-UC-002
+  deck: D-MD-UNCHAINED
+  title: 斯玛单卡→阎摩＋本家陷阱：最低资源前缀
+  status: hypothesis
+  updated: 2026-12-29
+  opening:
+    required:
+    - 31531914
+  prerequisites:
+  - 卡组内有罗鬼刹、萨巴拉及唱导；阎摩可连接；恶魔族限制
+  steps:
+  - 通常召唤斯玛，①从卡组特招罗鬼刹并破坏罗鬼刹。
+  - 罗鬼刹②从卡组特招萨巴拉。
+  - 用斯玛＋萨巴拉连接阎摩；阎摩①检索后续破械怪兽；萨巴拉②盖放破械唱导。
+  endpoint:
+    self_turn_end:
+    - 阎摩、盖放唱导、阎摩检索的破械怪兽
+    interaction:
+    - 唱导在合法发动时可破坏己方破械怪兽和场上一张卡
+    unresolved:
+    - 此为可解释的保守前缀，不是最大场；后续探索阿罗汉、习合、篁和新连接怪。
+  defense: 灰流丽/泡影直接打斯玛①可阻断首个卡组特招及破坏；灰也可打罗鬼刹②或阎摩①，但萨巴拉②是卡组盖放，不是灰的通常适用范围。G/Fuwalos已结算时应比较继续召唤收益。
+  execution:
+    ready: false
+    reason: 根据实际裁判卡文推演，未回放，不可当已实战验证。
+  evidence:
+  - S-MD-UC-20261226
+  - S-MD-UC-SERVER
+  applicability:
+    format_refs:
+    - F-MD-2026-12
+    deck_revision_ids:
+    - DR-MD-UC-20261229
+    banlist_version: 2026.12.04
+    recheck_on_change: true
+  verification: server card text; no duel
+- id: R-UC-003
+  deck: D-MD-UNCHAINED
+  title: 对手回合罗寂刹／习合与新罗寂刹区别
+  status: hypothesis
+  updated: 2026-12-29
+  opening:
+    required:
+    - 罗寂刹或可用习合
+  prerequisites:
+  - 足够合规的连接素材与额外区位置；恶魔族限制仍有效时只选恶魔族终端
+  steps:
+  - 旧罗寂刹67680512于对手主要阶段取对象对方特招表侧怪兽，两者作为素材连接其他暗属性连接怪。
+  - 习合93898740需己方破械神连接怪和场上另一表侧怪兽，两者连接恶魔族连接怪；同名①②各限一次。
+  - 新罗寂刹21419436是连接3，对手表侧特招时可毁己方恶魔使目标效果无效；墓地②须己方连接4以上破械连接怪，除外自身破坏发动效果的怪兽（不等于无效）。
+  endpoint:
+    interaction:
+    - 连接吃对方怪、破坏/无效分支
+    unresolved:
+    - 须根据攻击位置、素材连接值、对象合法性和自肃逐步选，不是固定展开。
+  defense: 注意旧罗寂刹的对象仅特招怪；先让其失去合法对象、无效效果或移除关键连接怪；不要把新罗寂刹墓地破坏误算为无效。
+  evidence:
+  - S-MD-UC-SERVER
+  applicability:
+    format_refs:
+    - F-MD-2026-12
+    deck_revision_ids:
+    - DR-MD-UC-20261229
+    banlist_version: 2026.12.04
+    recheck_on_change: true
+  verification: server card text; no duel
 matchups:
 - id: MU-ROLAD
   against_engine: E-ROLAD
@@ -1540,6 +1691,275 @@ research_queue:
     priority: P2
     task: 按当月竞技环境添加巳剑光暗、三幻魔光暗、VS K9、Yummy等公开变体；先标候选，不伪造全量攻略。
     status: pending
+  - id: Q-MD-2026-12-META
+    priority: P0
+    task: 按照截图Master I样本数量降序逐主题学习并保留一套代表构筑；保留恐啡肽训练卡组；禁止开房
+    status: in_progress
+    snapshot_date: 2026-12-29
+    source: S-MD-DEC29-SCREEN
+    screenshot_theme_count: 51
+    master_i_sample_count: 131
+    themes:
+    - order: 1
+      theme: Branded Chaos Ritual
+      master_i_count: 17
+      server_name: MD光与暗烙印
+      status: existing_unverified_current
+    - order: 2
+      theme: Unchained
+      master_i_count: 13
+      server_name: MD破械
+      status: imported_md_validated
+    - order: 3
+      theme: Chaos Ritual
+      master_i_count: 12
+      server_name: MD光与暗
+      status: existing_unverified_current
+    - order: 4
+      theme: Dark Magician Chaos Ritual
+      master_i_count: 7
+      server_name: null
+      status: pending
+    - order: 5
+      theme: Blitzclique
+      master_i_count: 5
+      server_name: null
+      status: pending
+    - order: 6
+      theme: Witchcrafter
+      master_i_count: 5
+      server_name: null
+      status: pending
+    - order: 7
+      theme: Artmage
+      master_i_count: 4
+      server_name: null
+      status: pending
+    - order: 8
+      theme: Lunalight
+      master_i_count: 4
+      server_name: null
+      status: pending
+    - order: 9
+      theme: Sacred Beast
+      master_i_count: 4
+      server_name: null
+      status: pending
+    - order: 10
+      theme: Sky Striker
+      master_i_count: 4
+      server_name: MD闪刀姬
+      status: existing_candidate
+    - order: 11
+      theme: Yummy
+      master_i_count: 4
+      server_name: null
+      status: pending
+    - order: 12
+      theme: Cyber Dragon
+      master_i_count: 3
+      server_name: null
+      status: pending
+    - order: 13
+      theme: Invoked
+      master_i_count: 3
+      server_name: null
+      status: pending
+    - order: 14
+      theme: D/D/D
+      master_i_count: 2
+      server_name: null
+      status: pending
+    - order: 15
+      theme: Maliss
+      master_i_count: 2
+      server_name: null
+      status: pending
+    - order: 16
+      theme: Mitsurugi Chaos Ritual
+      master_i_count: 2
+      server_name: null
+      status: pending
+    - order: 17
+      theme: Odion
+      master_i_count: 2
+      server_name: null
+      status: pending
+    - order: 18
+      theme: Phantom Knights
+      master_i_count: 2
+      server_name: null
+      status: pending
+    - order: 19
+      theme: Resonators
+      master_i_count: 2
+      server_name: null
+      status: pending
+    - order: 20
+      theme: Rikka
+      master_i_count: 2
+      server_name: null
+      status: pending
+    - order: 21
+      theme: Synchrons
+      master_i_count: 2
+      server_name: null
+      status: pending
+    - order: 22
+      theme: Azamina
+      master_i_count: 1
+      server_name: null
+      status: pending
+    - order: 23
+      theme: Blue-Eyes
+      master_i_count: 1
+      server_name: MD白龙
+      status: existing_candidate
+    - order: 24
+      theme: Branded
+      master_i_count: 1
+      server_name: null
+      status: pending
+    - order: 25
+      theme: Chaos Ritual Pile
+      master_i_count: 1
+      server_name: null
+      status: pending
+    - order: 26
+      theme: Code Talker
+      master_i_count: 1
+      server_name: null
+      status: pending
+    - order: 27
+      theme: Crystron Trains
+      master_i_count: 1
+      server_name: null
+      status: pending
+    - order: 28
+      theme: DoomZ
+      master_i_count: 1
+      server_name: null
+      status: pending
+    - order: 29
+      theme: Dracotail
+      master_i_count: 1
+      server_name: null
+      status: pending
+    - order: 30
+      theme: Dragon Ruler
+      master_i_count: 1
+      server_name: null
+      status: pending
+    - order: 31
+      theme: Dragunity
+      master_i_count: 1
+      server_name: null
+      status: pending
+    - order: 32
+      theme: Earth Machine
+      master_i_count: 1
+      server_name: null
+      status: pending
+    - order: 33
+      theme: Elfnote
+      master_i_count: 1
+      server_name: null
+      status: pending
+    - order: 34
+      theme: Fire King
+      master_i_count: 1
+      server_name: null
+      status: pending
+    - order: 35
+      theme: Gem-Knights
+      master_i_count: 1
+      server_name: null
+      status: pending
+    - order: 36
+      theme: Ghoti
+      master_i_count: 1
+      server_name: null
+      status: pending
+    - order: 37
+      theme: Labrynth
+      master_i_count: 1
+      server_name: null
+      status: pending
+    - order: 38
+      theme: Live☆Twin
+      master_i_count: 1
+      server_name: null
+      status: pending
+    - order: 39
+      theme: Magistus Fairy Tail
+      master_i_count: 1
+      server_name: null
+      status: pending
+    - order: 40
+      theme: Memento
+      master_i_count: 1
+      server_name: null
+      status: pending
+    - order: 41
+      theme: Mermail Atlantean
+      master_i_count: 1
+      server_name: null
+      status: pending
+    - order: 42
+      theme: Metalmorph
+      master_i_count: 1
+      server_name: null
+      status: pending
+    - order: 43
+      theme: Pendulum Magician
+      master_i_count: 1
+      server_name: null
+      status: pending
+    - order: 44
+      theme: Rescue-ACE
+      master_i_count: 1
+      server_name: null
+      status: pending
+    - order: 45
+      theme: Shaddoll
+      master_i_count: 1
+      server_name: null
+      status: pending
+    - order: 46
+      theme: Super Quant
+      master_i_count: 1
+      server_name: null
+      status: pending
+    - order: 47
+      theme: Tearlaments
+      master_i_count: 1
+      server_name: null
+      status: pending
+    - order: 48
+      theme: Tellarknight
+      master_i_count: 1
+      server_name: null
+      status: pending
+    - order: 49
+      theme: Tenpai Dragon
+      master_i_count: 1
+      server_name: null
+      status: pending
+    - order: 50
+      theme: Thunder Dragon
+      master_i_count: 1
+      server_name: null
+      status: pending
+    - order: 51
+      theme: Zombies
+      master_i_count: 1
+      server_name: null
+      status: pending
+    progress:
+      new_import_validated: 1
+      existing_candidates: 4
+      full_route_duel_tested: 0
+      notes: MD黑魔导是否为Dark Magician Chaos Ritual尚未确认，不计为对应主题。MD光与暗烙印和MD光与暗已读回但独立验证因创建临时房被拦截。下次继续已有构筑与来源匹配，再集中研究Dark Magician Chaos Ritual等。
   coverage: 全量不是穷举5张任意起手：按等价启动、冗余件、费用、阻抗序列和额外条件做代表类；对不可判定分支补实战。
 reviews:
 - id: REV-0001
@@ -1680,6 +2100,39 @@ sources:
     date: '2026-12-29'
     url: https://www.masterduelmeta.com/tier-list
     description: 动态排行仅用于添加研究候选；页面已经显示2027-01-08禁限变化预告，不能把未来禁限表当当前表。
+  S-MD-DEC29-SCREEN:
+    type: user_screenshot
+    date: 2026-12-29
+    description: Master Duel Meta Top Decks截图：Last 2 weeks，Master I 131，实际51细分主题（数量合计131），Loaded 651 decks为更广总数；不是赛事上位样本。
+  S-MD-UC-20261226:
+    type: public_deck
+    date: 2026-12-26
+    url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/unchained/chilly-baltik/Jo8qi
+    description: Chilly Baltik Master I，完整40+15公开构筑（页面逐卡数量核对）。作者指出Maxx C、Fuwalos为关键弱点。
+  S-MD-UC-MAHMOUD:
+    type: public_deck
+    date: 2026-12-08
+    url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/unchained/mahmoud-%E2%9C%A8/vu0ne
+    description: 作者报告萨拉＋Kamra的对手回合清场，并回收萨拉；构筑可能不同。
+  S-MD-UC-COMBO:
+    type: public_guide
+    date: 2026-12-04
+    url: https://www.masterduelmeta.com/combo/6b12c1307cc599ba89242900
+    description: riskygazelle 的Shyma单卡刻魔分支，包含Caesar等终端；当前纯破械牌表不含刻魔，不能照搬。
+  S-MD-UC-2CARD:
+    type: public_guide
+    date: 2026-12-21
+    url: https://www.masterduelmeta.com/top-decks/duelist-cup-stage-2-win-streaks/december-2026/unchained/riskygazelle/CVEi3
+    description: 作者推荐阿罗汉/斯玛＋本家魔陷的双卡抗陨石变体；非当前纯构筑，未验证逐步执行。
+  S-MD-UC-SERVER:
+    type: server_card
+    date: 2026-12-29
+    description: MCP card逐项核实关键新卡、阿罗汉、萨巴拉、罗鬼刹、阎摩、罗寂刹、唱导；import_deck返回合法MD 2026.12.04；read_deck回读40/15/0。其他公开牌表卡号来自Yugipedia具体词条并经导入裁判检查。
+  S-MD-RB-MULTI:
+    type: public_deck
+    date: 2026-12-26
+    url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/branded-chaos-ritual/multiverse-u/pC84h
+    description: 42卡公开Master I样本；作者报告Walbaz+Ecclesia→Three Champions检索Cartesia→Granguignol堆Skull Archfiend桥接光暗；未核实每张卡号及完整牌表，不等同原有43卡服务器构筑。
 changelog:
 - revision: 0.1.0
   date: '2026-12-29'
@@ -1690,6 +2143,9 @@ changelog:
 - revision: 0.2.1
   date: 2026-12-29
   change: 补充 GEN-004 的手坑时机判断，结合已消耗资源与替代路线评估打断收益。
+- revision: 0.2.2
+  date: 2026-12-29
+  change: 2026-12 MD截图51主题进度、破械公开构筑、来源和路线
 protocol:
   authority: current_session_instructions
   tool_schema: runtime
@@ -1697,9 +2153,12 @@ protocol:
 formats:
   F-MD-2026-12:
     format: MD
-    environment: 2026-12 MD（用户指定月份；服务器实际禁限表版本尚未取得）
-    banlist_version: null
-    status: unconfirmed
+    environment: 2026-12 MD，MD破械导入返回实际裁判禁限表
+    banlist_version: 2026.12.04
+    status: confirmed_by_import
+    banlist_hash: 2666390032
+    evidence:
+    - S-MD-UC-SERVER
   F-OCG-UNKNOWN:
     format: OCG
     banlist_version: null
@@ -1711,7 +2170,7 @@ historical_observations:
   result: unknown
   banlist: null
   note: 当前仅有 idle/unknown，不能凭历史会话重建旧局牌谱或计算胜率。
-deck_revisions: {}
+deck_revisions: { DR-MD-UC-20261229: { deck: D-MD-UNCHAINED, server_name: MD破械, date: 2026-12-29, source: S-MD-UC-20261226, version: 618579da473a53554c57157a41813aabcd9a0fb16e07858aa7747a3406c59322, format: MD, banlist_version: 2026.12.04, banlist_hash: 2666390032, counts: { main: 40, extra: 15, side: 0 }, status: import_validated_readback, description: 公开40+15构筑原样导入，read_deck回读匹配；未开正式对局。 } }
 experiments: {}
 deck_revision_template:
   deck_id: null
