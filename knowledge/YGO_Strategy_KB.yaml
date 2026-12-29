@@ -1,7 +1,7 @@
 # Yu-Gi-Oh! AI 策略知识库 v0.2.0 | UTF-8
 meta:
   schema_version: '1.1'
-  revision: 0.2.0
+  revision: 0.2.1
   purpose: AI 自己操作、识别敌方构筑、查展开路线、规划手坑、记录复盘
   source_priority:
   - server_referee
@@ -135,6 +135,7 @@ general:
   - id: GEN-004
     rule: 手坑打必经桥，不机械打第一张牌。
     test: 这个效果若无效，对方已公开资源还能到同一终场吗？是否消耗了通常召唤、费用、次数？
+    notes: 交手坑前，先看对方是否已用掉通常召唤或同名效果，再判断剩余补点能否绕过当前检索。若只能阻止一条路线，优先打断多条路线共用的节点，并把未公开的补点视为可能性。
   - id: GEN-005
     rule: 无效发动、无效效果、破坏、除外、弹回不是同义词。
     test: 核对费用已支付、对象是否仍合法、是否诱发被破坏/送墓、效果是否需要留场、召唤成功是否仍可触发。
@@ -1686,6 +1687,9 @@ changelog:
 - revision: 0.2.0
   date: '2026-12-29'
   change: 迁移结构版本1.1；保留原策略及ID，新增环境、构筑快照、实验、盲打隔离和并发合并；移除重复工具协议。
+- revision: 0.2.1
+  date: 2026-12-29
+  change: 补充 GEN-004 的手坑时机判断，结合已消耗资源与替代路线评估打断收益。
 protocol:
   authority: current_session_instructions
   tool_schema: runtime
