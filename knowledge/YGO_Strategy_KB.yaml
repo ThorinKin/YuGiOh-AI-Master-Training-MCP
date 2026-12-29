@@ -1,7 +1,7 @@
 # Yu-Gi-Oh! AI 策略知识库 v0.2.0 | UTF-8
 meta:
   schema_version: '1.1'
-  revision: 0.2.5
+  revision: 0.2.6
   purpose: AI 自己操作、识别敌方构筑、查展开路线、规划手坑、记录复盘
   source_priority:
   - server_referee
@@ -1835,281 +1835,547 @@ research_queue:
       master_i_count: 17
       server_name: MD光与暗烙印
       status: existing_md_validated_public_match_pending
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/branded-chaos-ritual/multiverse-u/pC84h
     - order: 2
       theme: Unchained
       master_i_count: 13
       server_name: MD破械
       status: imported_md_validated
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/unchained/chilly-baltik/Jo8qi
     - order: 3
       theme: Chaos Ritual
       master_i_count: 12
       server_name: MD光与暗
       status: existing_md_validated_public_match_pending
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/chaos-ritual/dieserjojo/BFfDT
     - order: 4
       theme: Dark Magician Chaos Ritual
       master_i_count: 7
       server_name: MD黑魔导
       status: existing_md_validated_public_match_pending
       theme_evidence: read_deck has Dark Magician 46986417 + Griffoh 97462632 + Mind Shuffle 24749710 + Light and Darkness Ritual 33599853
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/dark-magician-chaos-ritual/gohanblanco/SP4ji
     - order: 5
       theme: Blitzclique
       master_i_count: 5
       server_name: null
       status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/blitzclique/younglank/oxsck
     - order: 6
       theme: Witchcrafter
       master_i_count: 5
       server_name: null
       status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/witchcrafter/kelincilaut/4CLdW
     - order: 7
       theme: Artmage
       master_i_count: 4
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/artmage/iaito/3ltNR
     - order: 8
       theme: Lunalight
       master_i_count: 4
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/lunalight/%E2%99%A1yumi%E2%99%A1/2-Fi0
     - order: 9
       theme: Sacred Beast
       master_i_count: 4
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/sacred-beast/penton/_MDGu
     - order: 10
       theme: Sky Striker
       master_i_count: 4
       server_name: MD闪刀姬
       status: existing_md_validated_public_match_pending
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/sky-striker/shmoneyy/Mixxx
     - order: 11
       theme: Yummy
       master_i_count: 4
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/yummy/gandalf/8Y6B1
     - order: 12
       theme: Cyber Dragon
       master_i_count: 3
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/cyber-dragon/imb%C3%A9cill%28mar%C3%A9%29/UccPn
     - order: 13
       theme: Invoked
       master_i_count: 3
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/invoked/baggy/t4lVQ
     - order: 14
       theme: D/D/D
       master_i_count: 2
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/d-d-d/ddd52098855/NSSDu
     - order: 15
       theme: Maliss
       master_i_count: 2
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/maliss/luca/21wVB
     - order: 16
       theme: Mitsurugi Chaos Ritual
       master_i_count: 2
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/mitsurugi-chaos-ritual/aza/Sn_4i
     - order: 17
       theme: Odion
       master_i_count: 2
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/odion/charli3065/dDa5D
     - order: 18
       theme: Phantom Knights
       master_i_count: 2
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/phantom-knights/alyk99/CdRg8
     - order: 19
       theme: Resonators
       master_i_count: 2
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/resonators/sansan_7241111/1hOr3
     - order: 20
       theme: Rikka
       master_i_count: 2
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/rikka/helloboi/Vv4cW
     - order: 21
       theme: Synchrons
       master_i_count: 2
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/synchrons/n30n6r33n/DwTkb
     - order: 22
       theme: Azamina
       master_i_count: 1
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/azamina/dausgameqwm5g/5tc-j
     - order: 23
       theme: Blue-Eyes
       master_i_count: 1
       server_name: MD白龙
       status: existing_md_validated_public_match_pending
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/blue-eyes/juli%C3%A1nwing01/0b6RJ
     - order: 24
       theme: Branded
       master_i_count: 1
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/duelist-cup-dlv.-max/december-2026/branded/moddey/4r0YS
     - order: 25
       theme: Chaos Ritual Pile
       master_i_count: 1
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/rating-duels/december-2026/chaos-ritual-pile/second78729117/Zqo4Z
     - order: 26
       theme: Code Talker
       master_i_count: 1
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/code-talker/lifepointaker/RY-_A
     - order: 27
       theme: Crystron Trains
       master_i_count: 1
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/crystron-trains/watt-tuna/I-U3P
     - order: 28
       theme: DoomZ
       master_i_count: 1
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/doomz/bfvermilion/YwLIo
     - order: 29
       theme: Dracotail
       master_i_count: 1
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/dracotail/korngold/NfpLj
     - order: 30
       theme: Dragon Ruler
       master_i_count: 1
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/dragon-ruler/mori04912741/4olAY
     - order: 31
       theme: Dragunity
       master_i_count: 1
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/dragunity/tyouoyumemu/ZTkVZ
     - order: 32
       theme: Earth Machine
       master_i_count: 1
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/earth-machine/wiiqwertyuiop/-Padn
     - order: 33
       theme: Elfnote
       master_i_count: 1
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/elfnote/bajs/qmzwX
     - order: 34
       theme: Fire King
       master_i_count: 1
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/fire-king/2uckos2irmtrub2/LVFWA
     - order: 35
       theme: Gem-Knights
       master_i_count: 1
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/gem-knights/shiro/0VZO7
     - order: 36
       theme: Ghoti
       master_i_count: 1
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/ghoti/katholicp/xVLOJ
     - order: 37
       theme: Labrynth
       master_i_count: 1
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/labrynth/fish%E2%9C%A7%CB%9A.%F0%9F%90%9F%E2%8B%86/rhbzE
     - order: 38
       theme: Live☆Twin
       master_i_count: 1
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/live%E2%98%86twin/nicezin/ydDWm
     - order: 39
       theme: Magistus Fairy Tail
       master_i_count: 1
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/rating-duels/december-2026/magistus-fairy-tail/raru_1987/OYbom
     - order: 40
       theme: Memento
       master_i_count: 1
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/memento/fergy/UWozC
     - order: 41
       theme: Mermail Atlantean
       master_i_count: 1
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/mermail-atlantean/mcstylish/yFn2R
     - order: 42
       theme: Metalmorph
       master_i_count: 1
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/metalmorph/avescondor/xrJoj
     - order: 43
       theme: Pendulum Magician
       master_i_count: 1
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/pendulum-magician/adagio/74Kc7
     - order: 44
       theme: Rescue-ACE
       master_i_count: 1
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/rescue-ace/cele_agovjp017/agupd
     - order: 45
       theme: Shaddoll
       master_i_count: 1
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/shaddoll/bingjie/lVC5p
     - order: 46
       theme: Super Quant
       master_i_count: 1
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/super-quant/mokkun649/cpwk7
     - order: 47
       theme: Tearlaments
       master_i_count: 1
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/tearlaments/%D0%BC%D0%BAq%D1%82/p4XHx
     - order: 48
       theme: Tellarknight
       master_i_count: 1
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/tellarknight/fabo/ILvo_
     - order: 49
       theme: Tenpai Dragon
       master_i_count: 1
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/tenpai-dragon/karma/1LmJt
     - order: 50
       theme: Thunder Dragon
       master_i_count: 1
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/thunder-dragon/gadgetbug/DkPhk
     - order: 51
       theme: Zombies
       master_i_count: 1
       server_name: null
-      status: pending
+      status: public_source_found
+      public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/zombies/hamburglar/zrovJ
     progress:
       new_import_validated: 1
       existing_candidates: 5
       full_route_duel_tested: 0
-      notes: 所有7套均经validate_deck确认当前MD卡表2026.12.04。MD黑魔导读回确认含黑魔导与光暗核心。已有5个主题候选还需核对公开代表牌表、最新路线；恐啡肽额外保留。破械公开牌表已读回完全匹配；未开房。
+      notes: 所有7套均经validate_deck确认当前MD卡表2026.12.04。MD黑魔导读回确认含黑魔导与光暗核心。已有5个主题候选还需核对公开代表牌表、最新路线；恐啡肽额外保留。破械公开牌表已读回完全匹配；未开房。 全51主题已找到本月公开牌表入口；除破械及已有构筑，仅候选链接和部分玩家笔记，待逐张读取与验牌。
       existing_md_validated: 6
       server_total_validated: 7
+      source_candidates: 51
+      master_i_source_candidates: 48
+      notes_reviewed: 22
     research_sources:
     - theme: Branded Chaos Ritual
       url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/branded-chaos-ritual/multiverse-u/pC84h
       notes: 玩家报告白阿/圣女进入三英杰检索Cartesia，再经Granguignol送骸骨恶魔桥接；待核对具体服务器资源，非已验证完整路线。
+      source_type: master_i
+      status: notes_reviewed
+    - theme: Unchained
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/unchained/chilly-baltik/Jo8qi
+      source_type: master_i
+      status: cards_read_validated_and_partial_strategy
     - theme: Chaos Ritual
       url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/chaos-ritual/dieserjojo/BFfDT
       notes: 41卡纯轴候选，不能从页面摘要重建牌表。
+      source_type: master_i
+      status: notes_reviewed
     - theme: Dark Magician Chaos Ritual
       url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/dark-magician-chaos-ritual/gohanblanco/SP4ji
       notes: 阵+永远之魂作为额外层，非破坏除外对破械有价值；具体牌表及已有服务器卡组兼容待查。
+      source_type: master_i
+      status: notes_reviewed
     - theme: Blitzclique
       url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/blitzclique/younglank/oxsck
       notes: 玩家建议以灰/Purge干扰Mind Shuffle；指南待读，完整牌表卡号未核对。
+      source_type: master_i
+      status: notes_reviewed
     - theme: Witchcrafter
       url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/witchcrafter/kelincilaut/4CLdW
       notes: 玩家探索Pupils复制Confession在对方回合召唤Aeon；条件与卡号未核对。
-    next: 先补已保留5个主题的公开代表构筑比对，再研究Blitzclique、Witchcrafter及其余主题；保留51主题顺序。
+      source_type: master_i
+      status: notes_reviewed
+    - theme: Artmage
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/artmage/iaito/3ltNR
+      source_type: master_i
+      status: candidate_link_only
+    - theme: Lunalight
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/lunalight/%E2%99%A1yumi%E2%99%A1/2-Fi0
+      source_type: master_i
+      status: notes_reviewed
+      notes: 玩家报告黑暗反叛转Ophion阻止高星仪式登场；仅为待核对的构筑对策，不代表完整路线。
+    - theme: Sacred Beast
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/sacred-beast/penton/_MDGu
+      source_type: master_i
+      status: notes_reviewed
+      notes: 玩家报告纯光暗是较难长盘对局，后场破坏及黑混沌带来的交互需要研究；额外细节未核对。
+    - theme: Sky Striker
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/sky-striker/shmoneyy/Mixxx
+      source_type: master_i
+      status: notes_reviewed
+      notes: 玩家偏用针对持续魔法的幽鬼兔等；墓地法术被洗回会削弱闪刀，Widow Anchor可针对仪式怪。具体卡效及时点待核对。
+    - theme: Yummy
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/yummy/gandalf/8Y6B1
+      source_type: master_i
+      status: candidate_link_only
+    - theme: Cyber Dragon
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/cyber-dragon/imb%C3%A9cill%28mar%C3%A9%29/UccPn
+      source_type: master_i
+      status: candidate_link_only
+    - theme: Invoked
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/invoked/baggy/t4lVQ
+      source_type: master_i
+      status: notes_reviewed
+      notes: 牌手称S:P与Omega是该构筑处理光暗混沌战士的关键，不要提前浪费；实际卡位/路线待核对。
+    - theme: D/D/D
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/d-d-d/ddd52098855/NSSDu
+      source_type: master_i
+      status: candidate_link_only
+    - theme: Maliss
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/maliss/luca/21wVB
+      source_type: master_i
+      status: notes_reviewed
+      notes: 当前公开作者认为RT/PK启动比Backup更优，Wizard可按补点需求考虑；待核对轴及卡位。
+    - theme: Mitsurugi Chaos Ritual
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/mitsurugi-chaos-ritual/aza/Sn_4i
+      source_type: master_i
+      status: candidate_link_only
+    - theme: Odion
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/odion/charli3065/dDa5D
+      source_type: master_i
+      status: candidate_link_only
+    - theme: Phantom Knights
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/phantom-knights/alyk99/CdRg8
+      source_type: master_i
+      status: notes_reviewed
+      notes: 玩家报告先攻核心终端Dark Requiem，Ophion为半核心，后手可用Raider’s Knight与Arc Rebellion；须核对Rank-Up及卡表。
+    - theme: Resonators
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/resonators/sansan_7241111/1hOr3
+      source_type: master_i
+      status: notes_reviewed
+      notes: 公开43卡红莲魔龙＋光暗仪式构筑；需核对与现有烙印光暗的共享组件，不等于相同主题。
+    - theme: Rikka
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/rikka/helloboi/Vv4cW
+      source_type: master_i
+      status: candidate_link_only
+    - theme: Synchrons
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/synchrons/n30n6r33n/DwTkb
+      source_type: master_i
+      status: candidate_link_only
+    - theme: Azamina
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/azamina/dausgameqwm5g/5tc-j
+      source_type: master_i
+      status: notes_reviewed
+      notes: 公开60卡构筑报告Artmage能缓解锁鸟影响；与草割及抽卡手坑对策依资源决定，不是通用无条件放行。
+    - theme: Blue-Eyes
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/blue-eyes/juli%C3%A1nwing01/0b6RJ
+      source_type: master_i
+      status: notes_reviewed
+      notes: 公开原石青眼构筑，用手坑先阻止Mind Shuffle资源循环；原石轴提供续航，需核对服务器是否原石变体。
+    - theme: Branded
+      url: https://www.masterduelmeta.com/top-decks/duelist-cup-dlv.-max/december-2026/branded/moddey/4r0YS
+      source_type: duelist_cup_dlv_max
+      status: candidate_link_only
+      notes: 60卡纯烙印类别候选；暂未找到截图同筛选Master I独立牌表，先保留DC来源。
+    - theme: Chaos Ritual Pile
+      url: https://www.masterduelmeta.com/top-decks/rating-duels/december-2026/chaos-ritual-pile/second78729117/Zqo4Z
+      source_type: rating_duels
+      status: candidate_link_only
+    - theme: Code Talker
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/code-talker/lifepointaker/RY-_A
+      source_type: master_i
+      status: candidate_link_only
+    - theme: Crystron Trains
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/crystron-trains/watt-tuna/I-U3P
+      source_type: master_i
+      status: candidate_link_only
+    - theme: DoomZ
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/doomz/bfvermilion/YwLIo
+      source_type: master_i
+      status: notes_reviewed
+      notes: 当前公开候选为Power Patron DoomZ。
+    - theme: Dracotail
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/dracotail/korngold/NfpLj
+      source_type: master_i
+      status: notes_reviewed
+      notes: 公开作者报告外挂ROLAD提供无锁身体以进入Verte路线，但增加上手砖。
+    - theme: Dragon Ruler
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/dragon-ruler/mori04912741/4olAY
+      source_type: master_i
+      status: notes_reviewed
+      notes: 公开44卡构筑为万龙变体，作者说明无单卡启动；不可误写成单卡最大场。
+    - theme: Dragunity
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/dragunity/tyouoyumemu/ZTkVZ
+      source_type: master_i
+      status: candidate_link_only
+    - theme: Earth Machine
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/earth-machine/wiiqwertyuiop/-Padn
+      source_type: master_i
+      status: candidate_link_only
+    - theme: Elfnote
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/elfnote/bajs/qmzwX
+      source_type: master_i
+      status: candidate_link_only
+    - theme: Fire King
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/fire-king/2uckos2irmtrub2/LVFWA
+      source_type: master_i
+      status: candidate_link_only
+    - theme: Gem-Knights
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/gem-knights/shiro/0VZO7
+      source_type: master_i
+      status: candidate_link_only
+    - theme: Ghoti
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/ghoti/katholicp/xVLOJ
+      source_type: master_i
+      status: notes_reviewed
+      notes: 公开41卡海皇Ghoti混轴，需确定新卡和对手回合同调时点。
+    - theme: Labrynth
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/labrynth/fish%E2%9C%A7%CB%9A.%F0%9F%90%9F%E2%8B%86/rhbzE
+      source_type: master_i
+      status: candidate_link_only
+    - theme: Live☆Twin
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/live%E2%98%86twin/nicezin/ydDWm
+      source_type: master_i
+      status: candidate_link_only
+    - theme: Magistus Fairy Tail
+      url: https://www.masterduelmeta.com/top-decks/rating-duels/december-2026/magistus-fairy-tail/raru_1987/OYbom
+      source_type: rating_duels
+      status: notes_reviewed
+      notes: 公开上分1700+的魔女术大贤者童话混轴，非Master I截图同一牌表。
+    - theme: Memento
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/memento/fergy/UWozC
+      source_type: master_i
+      status: candidate_link_only
+    - theme: Mermail Atlantean
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/mermail-atlantean/mcstylish/yFn2R
+      source_type: master_i
+      status: candidate_link_only
+    - theme: Metalmorph
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/metalmorph/avescondor/xrJoj
+      source_type: master_i
+      status: candidate_link_only
+    - theme: Pendulum Magician
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/pendulum-magician/adagio/74Kc7
+      source_type: master_i
+      status: candidate_link_only
+    - theme: Rescue-ACE
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/rescue-ace/cele_agovjp017/agupd
+      source_type: master_i
+      status: candidate_link_only
+    - theme: Shaddoll
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/shaddoll/bingjie/lVC5p
+      source_type: master_i
+      status: candidate_link_only
+    - theme: Super Quant
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/super-quant/mokkun649/cpwk7
+      source_type: master_i
+      status: candidate_link_only
+    - theme: Tearlaments
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/tearlaments/%D0%BC%D0%BAq%D1%82/p4XHx
+      source_type: master_i
+      status: notes_reviewed
+      notes: 公开作者反思珠泪＋ROLAD轴比例及手坑不足；不能从堆墓随机结果推定确定最大场。
+    - theme: Tellarknight
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/tellarknight/fabo/ILvo_
+      source_type: master_i
+      status: notes_reviewed
+      notes: 玩家报告Diamond对ROLAD有较大压制力，具体限制/效果需核对。
+    - theme: Tenpai Dragon
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/tenpai-dragon/karma/1LmJt
+      source_type: master_i
+      status: candidate_link_only
+    - theme: Thunder Dragon
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/thunder-dragon/gadgetbug/DkPhk
+      source_type: master_i
+      status: notes_reviewed
+      notes: 玩家报告超雷龙削弱对手检索，且本构筑展开能力有限、靠干扰打慢局；需区分刻魔、Blitzclique及ROLAD混轴。
+    - theme: Zombies
+      url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/zombies/hamburglar/zrovJ
+      source_type: master_i
+      status: candidate_link_only
+    next: 优先高频：先比对烙印光暗、光暗、黑魔导光暗已保留构筑，再导入Blitzclique、Witchcrafter，其余按序。
   coverage: 全量不是穷举5张任意起手：按等价启动、冗余件、费用、阻抗序列和额外条件做代表类；对不可判定分支补实战。
 reviews:
 - id: REV-0001
@@ -2315,6 +2581,9 @@ changelog:
 - revision: 0.2.5
   date: 2026-12-29
   change: 破械补充G/茸茸与陨石双卡候选，保留待验证状态
+- revision: 0.2.6
+  date: 2026-12-29
+  change: 登记51主题当月公开代表牌表候选来源，明确链接与实际学习/验牌状态分离
 protocol:
   authority: current_session_instructions
   tool_schema: runtime
