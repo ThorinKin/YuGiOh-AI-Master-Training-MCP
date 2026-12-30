@@ -150,3 +150,33 @@ test("deck sorting applies the chosen order to zero-code position refreshes", ()
   move(0, at(0, 1, 2), at(0, 1, 2));
   assert.deepEqual(board.snapshot().self.deck.known.map(c => c.code), [dragon]);
 });
+
+test("separate referee target packets preserve all targets on each chain link", () => {
+  const { board, send } = fixture();
+  for (const [code, packets, expected] of [
+    [53417695, ["530100040101", "530100040501"], [[0, 4, 1], [0, 4, 5]]],
+    [67803035, ["530100100c05", "530100100b05", "530100100705"], [[0, 16, 12], [0, 16, 11], [0, 16, 7]]]
+  ]) {
+    send("Chaining", { ...at(0, 8, 2), code, chainCardLocation: at(0, 8, 2), desc: 0, chainCount: 1 });
+    for (const packet of packets) board.receive(Buffer.from(packet, "hex"));
+    assert.deepEqual(board.lastChainLink.targets, expected);
+    send("ChainEnd", {});
+    assert.deepEqual(board.snapshot().recentChains.at(-1).links[0].targets, expected);
+  }
+});
+
+test("compact grave patches reconstruct ordered duplicates and preserve legacy snapshots", () => {
+  const { board, move } = fixture();
+  const vision = createVision();
+  for (let i = 0; i < 3; i++) move(dragon, at(1, 1, 0), at(1, 16, i, 1));
+  const first = vision(board.snapshot());
+  move(magician, at(1, 1, 0), at(1, 16, 3, 1));
+  const next = vision(board.snapshot(), first.cursor, {}, true);
+  const { start, deleteCount, insert } = next.changes.opponent.gravePatch;
+  const copy = first.board.opponent.grave.slice();
+  copy.splice(start, deleteCount, ...insert);
+  assert.deepEqual(copy, board.snapshot().opponent.grave);
+  assert.deepEqual(vision(board.snapshot(), first.cursor).changes.opponent.grave, copy);
+  assert.equal(board.publicCodeAt(1, 16, 3), magician);
+  assert.equal(board.publicCodeAt(1, 2, 0), undefined);
+});

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { planChoice, planPass, planSchema } from "../../backend/seat/plan.mjs";
+import { planChoice, planPass, planInput, planSchema, matchPlan, scopedPass } from "../../backend/seat/plan.mjs";
 
 const state = { player: 0, turnPlayer: 0, phase: 4 };
 const select = { action: "SELECT", card: 87746184, side: "self", zone: 64 };
@@ -30,9 +30,38 @@ test("optional passes need authorization and cannot bypass forced effects", () =
 test("plans have bounded lifetime and explicit scope", () => {
   const args = { duelId: "id", prompt: 1, steps: [{ kind: "card", select: [select] }] };
   const plan = planSchema.parse(args);
+  assert.ok(planInput.shape.steps && planInput.shape.duelId && planInput.shape.prompt);
   assert.equal(plan.crossTurn, false);
   assert.equal(plan.onOpponent, "stop");
   assert.equal(plan.passOptional, false);
   assert.throws(() => planSchema.parse({ ...args, seconds: 46 }));
   assert.throws(() => planSchema.parse({ ...args, steps: [{ kind: "card" }] }));
+});
+test("optional steps only skip to a unique authorized choice", () => {
+  const target = { kind: "card", select: [select] };
+  const optional = { kind: "place", firstOpenZone: true, optional: true };
+  assert.deepEqual(matchPlan([optional, target], 0, prompt, state), { index: 3, skipped: 1 });
+  assert.equal(matchPlan([{ ...target, optional: true }, target], 0, prompt, state).mismatch, "ambiguous_steps");
+  assert.equal(matchPlan([{ ...optional, optional: false }, target], 0, prompt, state).index, undefined);
+  assert.equal(matchPlan([{ kind: "card", select: [{ ...select, card: 7 }] }], 0, prompt, state).mismatch, "card");
+});
+
+test("activation and scoped passes require the exact live effect and timing", () => {
+  const activate = { card: 53417695, effect: 0, zone: 8 };
+  const step = { kind: "effect", activate };
+  const effect = { ...activate, player: 0, id: 0, action: "CHAIN" };
+  const chain = { kind: "chain", actions: [effect, { id: 1, action: "PASS" }] };
+  assert.equal(planChoice(step, chain, state), 0);
+  assert.equal(planChoice(step, { kind: "effect", actions: [{ ...effect, action: "YES" }] }, state), 0);
+  assert.equal(planChoice(step, { kind: "yesno", actions: [{ ...effect, action: "YES" }] }, state), undefined);
+  const rules = [{ ...activate, phase: 4, turn: "self", chainEmpty: true }];
+  assert.equal(scopedPass(chain, rules, state), 1);
+  assert.equal(scopedPass(chain, rules, state, { code: 4 }), undefined);
+  assert.equal(scopedPass(chain, rules, { ...state, phase: 8 }), undefined);
+  chain.actions.push({ ...effect, effect: 1 });
+  assert.equal(scopedPass(chain, rules, state), undefined);
+  chain.actions.pop();
+  effect.forced = true;
+  assert.equal(scopedPass(chain, rules, state), undefined);
+  assert.throws(() => planSchema.parse({ duelId: "id", prompt: 1, steps: [step], passRules: rules, passOptional: true }));
 });

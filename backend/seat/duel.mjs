@@ -3,7 +3,7 @@ import { createBoard } from './board.mjs';
 import { prepareSeat } from "./prepare.mjs";
 
 import { decodePrompt } from "./prompts.mjs";
-import { planChoice, planPass } from "./plan.mjs";
+import { matchPlan, planPass, scopedPass } from "./plan.mjs";
 import { automaticChoice, beginPolicy, trackPolicy } from "./policy.mjs";
 
 export function decodeResult(body, player) {
@@ -43,6 +43,7 @@ export async function openDuel(url, name, room, path, notify, log = () => {}) {
   }
   const state = { hand: [], opponentHandCount: 0 };
   let request = 0;
+  let offset = 0;
   let board;
 
   let encode;
@@ -175,9 +176,11 @@ export async function openDuel(url, name, room, path, notify, log = () => {}) {
       : prompt.actions[index];
     player.socket.send(packet);
     log("send", { prompt: id, action: index, selected, reason, payload: Buffer.from(packet).toString("hex") });
-    if (reason && selected && !route && (selected.action !== "PASS" || prompt.actions.length > 1)) {
+    if (reason && selected && reason !== "连续计划" && (selected.action !== "PASS" || prompt.actions.length > 1)) {
       state.automatic ??= [];
-      state.automatic.push({ prompt: id, action: selected.action, card: selected.card, reason });
+      const skippedEffects = selected.action === "PASS" ? prompt.actions.filter(a => a.action === "CHAIN")
+        .map(({ card, name, effect, zone, slot }) => ({ card, name, effect, zone, slot })) : undefined;
+      state.automatic.push({ prompt: id, action: selected.action, card: selected.card, reason, skippedEffects });
       if (state.automatic.length > 32) state.automatic.shift();
     }
     if (prompt.kind === "place" && prompt.count === 1 && selected?.action === "PLACE" && selected.zone === 4) {
@@ -188,37 +191,50 @@ export async function openDuel(url, name, room, path, notify, log = () => {}) {
     encode = undefined;
   }
   function advancePlan() {
-    if (state.plan.submitted === route.steps.length) {
+    if (offset === route.steps.length) {
       finishPlan("completed", "next_prompt");
       return false;
     }
     const { prompt } = state;
-    const index = planChoice(route.steps[state.plan.submitted], prompt, state, board?.lastChainLink);
-    const pass = index === undefined
-      ? planPass(prompt, route.passOptional && route.steps[state.plan.submitted].kind !== "chain")
+    const link = board?.lastChainLink;
+    const match = matchPlan(route.steps, offset, prompt, state, link);
+    const { index } = match;
+    const rulePass = index === undefined && match.mismatch !== "ambiguous_steps"
+      ? scopedPass(prompt, route.passRules, state, link) : undefined;
+    const pass = index === undefined && match.mismatch !== "ambiguous_steps"
+      ? rulePass ?? planPass(prompt, route.passOptional && route.steps[offset].kind !== "chain")
       : undefined;
     if (index === undefined && pass === undefined) {
-      finishPlan("paused", { reason: "unmatched_prompt", prompt: prompt.id, kind: prompt.kind });
+      finishPlan("paused", { reason: "unmatched_prompt", prompt: prompt.id, kind: prompt.kind,
+        step: offset + 1, mismatch: match.mismatch, expected: match.expected, actual: match.actual });
       return false;
     }
     try {
-      act(prompt.id, index ?? pass, index === undefined ? "计划授权跳过连锁" : "连续计划");
+      const reason = index !== undefined ? "连续计划" : rulePass !== undefined ? "按指定时点跳过连锁" :
+        prompt.actions.length === 1 ? "没有可发动的效果" : "计划授权跳过连锁";
+      act(prompt.id, index ?? pass, reason);
     } catch (error) {
       finishPlan("paused", { reason: "invalid_response", message: error.message });
       return false;
     }
     if (index === undefined) state.plan.passes++;
-    else state.plan.submitted++;
+    else {
+      offset += match.skipped + 1;
+      state.plan.skipped += match.skipped;
+      state.plan.submitted++;
+    }
     log("plan_step", { id: state.plan.id, prompt: prompt.id, submitted: state.plan.submitted });
     return true;
   }
 
   function runPlan(args, id) {
-    if (state.duelId !== args.duelId || state.prompt?.id !== args.prompt || state.player === undefined ||
+    if (state.duelId !== args.duelId || state.prompt?.id !== args.prompt ||
+        (state.player === undefined && !["hand", "turn"].includes(state.prompt.kind)) ||
         state.error || state.result) throw new Error("Plan requires the latest live duelId and prompt");
     stopPolicy();
     route = args;
-    state.plan = { id, status: "running", submitted: 0, total: args.steps.length, passes: 0 };
+    offset = 0;
+    state.plan = { id, status: "running", submitted: 0, total: args.steps.length, passes: 0, skipped: 0 };
     advancePlan();
   }
 

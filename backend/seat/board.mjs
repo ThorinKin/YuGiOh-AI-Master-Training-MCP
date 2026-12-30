@@ -311,7 +311,12 @@ export function createBoard(start, deck) {
     [wire.YGOProMsgChaining, recordChain],
     [wire.YGOProMsgBecomeTarget, m => {
       const link = chain.at(-1);
-      if (link) link.targets = m.targets.map(t => [t & 255, (t >>> 8) & 255, (t >>> 16) & 255]);
+      if (!link) return;
+      link.targets ??= [];
+      for (const target of m.targets) {
+        const loc = [target & 255, (target >>> 8) & 255, (target >>> 16) & 255];
+        if (!link.targets.some(old => old.every((v, i) => v === loc[i]))) link.targets.push(loc);
+      }
     }],
     [wire.YGOProMsgChainSolving, m => markChain(m, "resolving")],
     [wire.YGOProMsgChainSolved, m => markChain(m, "resolved")],
@@ -369,7 +374,7 @@ export function createBoard(start, deck) {
     receive, snapshot,
     publicCodeAt(controller, zone, slot) {
       const card = sides[controller]?.[zone]?.[slot];
-      if (isField(zone) && card?.position & 5) return card.code;
+      if (zone === GRAVE || (isField(zone) && card?.position & 5)) return card?.code;
     },
     get lastChainLink() { return chain.at(-1); },
     positionAt(controller, zone, slot) {

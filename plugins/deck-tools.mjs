@@ -1,3 +1,4 @@
+import Deck from "ygopro-deck-encode";
 import { z } from "zod";
 import { randomUUID } from "node:crypto";
 import { prepareSeat } from "../backend/seat/prepare.mjs";
@@ -50,13 +51,34 @@ export async function validateDeck(deck, format) {
   }
 }
 
-export function registerDeckTools(server, reply, guard) {
+export function registerDeckTools(server, reply, guard, download) {
   const tool = (name, description, inputSchema, action) => {
     server.registerTool(name, { description, inputSchema }, async args => {
       guard();
       return reply(await action(args));
     });
   };
+  tool("import_deck", "Register a new deck after referee validation. Use name, format (MD or OCG), and main, extra, side arrays of numeric card IDs. No overwrite. Invalid decks are never saved.", {
+    name, format: z.enum(["MD", "OCG"]), ...cards, main: codes.min(40).max(60)
+  }, async ({ name, format, main, extra, side }) => {
+    const deck = { main, extra, side };
+    const unknown = [...new Set([...main, ...extra, ...side])].filter(code => !cardName(code));
+    if (unknown.length) return { saved: false, valid: false, unknown };
+    const verdict = await validateDeck(deck, format);
+    guard();
+    if (!verdict.valid) return { saved: false, ...verdict };
+    const { version } = saveDeck(name, deck);
+    return { saved: true, name, version, ...verdict, counts: { main: main.length, extra: extra.length, side: side.length } };
+  });
+  tool("export_deck", "Export the current deck as YDK. Use ydk verbatim to create a downloadable file with ChatGPT file tools. The direct downloadUrl works only on a machine with the SSH forward to port 18793. Do not publish private decks.", {
+    name, version: version.optional()
+  }, ({ name, version }) => {
+    const deck = getDeck(name);
+    if (version && deck.version !== version) throw new Error("Deck changed. Read the current version first.");
+    const filename = name + ".ydk";
+    const ydk = new Deck(deck).toYdkString();
+    return { filename, version: deck.version, ydk, ...download(filename, ydk) };
+  });
   tool("list_decks", "List shared decks and their versions. Unavailable during blind play.", {}, inventory);
   tool("read_deck", "Read a deck by name, including main, extra, side and version.", { name }, args => getDeck(args.name));
   tool("validate_deck", "Check a saved deck with the actual MD or OCG referee. Uses a temporary room and does not play.", {

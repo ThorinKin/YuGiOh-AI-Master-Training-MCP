@@ -117,3 +117,15 @@ test("shared extra zones are mirrored, and position choices are readable", () =>
   assert.deepEqual(options.prompt.actions.map(a => a.positionName), ["表侧攻击", "表侧守备"]);
   assert.equal(prompt("SelectPlace", cases[7][1]).prompt.actions[0].where, "己方怪兽区3");
 });
+test("only known public grave cards fill redacted SELECT and UNSELECT options", () => {
+  const grave = { ...hidden, location: 16 };
+  const body = new wire.YGOProMsgSelectUnselectCard().fromPartial({
+    player: 0, min: 1, max: 2, selectableCount: 1, selectableCards: [grave],
+    unselectableCount: 1, unselectableCards: [{ ...grave, sequence: 3 }]
+  }).toPayload();
+  const actions = decodePrompt(body, 0, undefined, (player, zone, slot) =>
+    player === 1 && zone === 16 && slot >= 2 ? c.code : undefined).prompt.actions;
+  assert.deepEqual(actions.slice(0, 2).map(a => [a.action, a.card, a.cardSource]),
+    [["SELECT", c.code, "public-board"], ["UNSELECT", c.code, "public-board"]]);
+  assert.equal(decodePrompt(body, 0).prompt.actions[0].card, 0);
+});

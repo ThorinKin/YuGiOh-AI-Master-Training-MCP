@@ -15,7 +15,10 @@
 !/plugins/
 /plugins/*
 !/plugins/mcp.mjs
+!/plugins/seat-binding.mjs
 !/plugins/deck-tools.mjs
+!/plugins/knowledge.mjs
+!/plugins/downloads.mjs
 !/plugins/probe-lobby.mjs
 !/plugins/test-start.mjs
 !/plugins/test-battle.mjs
@@ -47,6 +50,7 @@
 *.cdb
 *.jsonl
 .mcp-key
+.github-token*
 .codex/
 node_modules/
 duel-logs/

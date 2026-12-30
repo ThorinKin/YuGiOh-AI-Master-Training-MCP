@@ -214,7 +214,7 @@ const zones = { 1: "卡组", 2: "手牌", 4: "怪兽区", 8: "魔陷区", 16: "�
 const positions = { 1: "表侧攻击", 2: "里侧攻击", 4: "表侧守备", 8: "里侧守备" };
 
 function describeAction(action, player, positionAt, publicCodeAt, placement) {
-  if (!action.card && action.action === "SELECT" && (action.zone === 4 || action.zone === 8)) {
+  if (!action.card && ["SELECT", "UNSELECT"].includes(action.action) && [4, 8, 16].includes(action.zone)) {
     const code = publicCodeAt?.(action.player, action.zone, action.slot);
     if (code) action = { ...action, card: code, cardSource: "public-board" };
   }
