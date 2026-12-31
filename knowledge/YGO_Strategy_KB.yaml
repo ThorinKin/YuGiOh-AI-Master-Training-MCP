@@ -1,7 +1,7 @@
 # Yu-Gi-Oh! AI 策略知识库 v0.2.0 | UTF-8
 meta:
   schema_version: '1.1'
-  revision: 0.2.10
+  revision: 0.2.11
   purpose: AI 自己操作、识别敌方构筑、查展开路线、规划手坑、记录复盘
   source_priority:
   - server_referee
@@ -1005,6 +1005,31 @@ deck_index:
   - F-MD-2026-12
   revision_ids:
   - DR-MD-INVOKED-20261231
+  server_list: public_list_imported_confirmed
+  server_validation:
+    format: MD
+    banlist_version: 2026.12.04
+    valid: true
+    verified_at: 2026-12-31
+    main_count: 40
+    extra_count: 15
+    side_count: 0
+  learning_status: card_checked; deep_strategy_pending
+- id: D-MD-DDD
+  name: DDD（D/D/D）
+  server_name: MD DDD
+  tags:
+  - MD
+  - DDD
+  - 2026-12
+  - 公开构筑
+  discriminators: DD 魔导贤者 开普勒11609969登场检索契约书；DDD 零死王 零·机降神20715411灵摆区放置契约书、表侧额外在己方卡破坏触发特召；DDD 深渊王 比尔伽美斯9024198连接召唤后放置两个不同DD灵摆且1000LP伤害，后续只能特召DD。
+  evidence:
+  - S-MD-DDD-20261227
+  format_refs:
+  - F-MD-2026-12
+  revision_ids:
+  - DR-MD-DDD-20261231
   server_list: public_list_imported_confirmed
   server_validation:
     format: MD
@@ -2292,15 +2317,18 @@ research_queue:
     - order: 14
       theme: D/D/D
       master_i_count: 2
-      server_name: null
-      status: public_source_found
+      server_name: MD DDD
+      status: imported_md_validated
       public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/d-d-d/ddd52098855/NSSDu
+      learning_notes: 原始YDK导入、读回完全匹配；核心MCP卡效核对，深度学习待完成。
+      version: ac29eca0c667f7b3332f64f60a0661873adcc143f38ef92ccf06ceb1c8fea0ac
     - order: 15
       theme: Maliss
       master_i_count: 2
       server_name: null
-      status: public_source_found
+      status: public_source_found_export_blocked
       public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/maliss/luca/21wVB
+      blocker: MDM浏览器2026-12-31 HTTP 429，未读取完整YDK
     - order: 16
       theme: Mitsurugi Chaos Ritual
       master_i_count: 2
@@ -2518,12 +2546,12 @@ research_queue:
       status: public_source_found
       public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/zombies/hamburglar/zrovJ
     progress:
-      new_import_validated: 9
+      new_import_validated: 10
       existing_candidates: 5
       full_route_duel_tested: 0
-      notes: 所有7套均经validate_deck确认当前MD卡表2026.12.04。MD黑魔导读回确认含黑魔导与光暗核心。已有5个主题候选还需核对公开代表牌表、最新路线；恐啡肽额外保留。破械公开牌表已读回完全匹配；未开房。 全51主题已找到本月公开牌表入口；除破械及已有构筑，仅候选链接和部分玩家笔记，待逐张读取与验牌。 本次追加三套光暗主题核心核对、赫焉龙桥接及黑魔导阵条件分支，未实战回放。并行记录称已独立验证7套；本次单独调用临时验证被拦截，保留既有记录而不声称本次直接验证。 2026-12-31新增MD雷盟，原始YDK导入并读回匹配，MD 2026.12.04。收录优先，深度学习后置。 第二批魔女术、神艺、月光、三幻魔已原样导入并读回，MD 2026.12.04。 另新增味美喵、电子龙、召唤兽已原样导入并读回，MD 2026.12.04。
+      notes: 所有7套均经validate_deck确认当前MD卡表2026.12.04。MD黑魔导读回确认含黑魔导与光暗核心。已有5个主题候选还需核对公开代表牌表、最新路线；恐啡肽额外保留。破械公开牌表已读回完全匹配；未开房。 全51主题已找到本月公开牌表入口；除破械及已有构筑，仅候选链接和部分玩家笔记，待逐张读取与验牌。 本次追加三套光暗主题核心核对、赫焉龙桥接及黑魔导阵条件分支，未实战回放。并行记录称已独立验证7套；本次单独调用临时验证被拦截，保留既有记录而不声称本次直接验证。 2026-12-31新增MD雷盟，原始YDK导入并读回匹配，MD 2026.12.04。收录优先，深度学习后置。 第二批魔女术、神艺、月光、三幻魔已原样导入并读回，MD 2026.12.04。 另新增味美喵、电子龙、召唤兽已原样导入并读回，MD 2026.12.04。 另新增DDD已原样导入并读回，MD 2026.12.04。 MDM浏览器访问下一主题Maliss时HTTP 429并无法读取，未导入该主题；不以OCG/TCG或无上位依据的牌表替代。
       existing_md_validated: 6
-      server_total_validated: 15
+      server_total_validated: 16
       source_candidates: 51
       master_i_source_candidates: 48
       notes_reviewed: 22
@@ -2596,7 +2624,8 @@ research_queue:
     - theme: D/D/D
       url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/d-d-d/ddd52098855/NSSDu
       source_type: master_i
-      status: candidate_link_only
+      status: public_ydk_import_validated_readback
+      notes: 原始YDK已通过MD导入、read_deck全数组核对，核心卡MCP检查；深度路线待学习。
     - theme: Maliss
       url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/maliss/luca/21wVB
       source_type: master_i
@@ -2759,7 +2788,7 @@ research_queue:
       url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/zombies/hamburglar/zrovJ
       source_type: master_i
       status: candidate_link_only
-    next: 从D/D/D、Maliss、Mitsurugi Chaos Ritual继续按样本数降序收录剩余37主题；先收录再深入学习。
+    next: 下一项Maliss；MDM 2026-12-31浏览器返回HTTP 429；待来源恢复继续读取原始YDK或使用本月公开MD赛事上位来源，严格注明不同来源。剩余36主题。
   coverage: 全量不是穷举5张任意起手：按等价启动、冗余件、费用、阻抗序列和额外条件做代表类；对不可判定分支补实战。
 reviews:
 - id: REV-0001
@@ -3026,6 +3055,14 @@ sources:
     accessed_at: 2026-12-31
     status: public_ydk_exported
     notes: MDM Share > as YDK File；页面卡数 40/15。玩家报告S:P与Omega对于光暗混沌战士处理重要；具体路线未验证。
+  S-MD-DDD-20261227:
+    title: DDD52098855 - D/D/D (master_i, December 2026)
+    url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/d-d-d/ddd52098855/NSSDu
+    source_type: master_i
+    date: 2026-12-27
+    accessed_at: 2026-12-31
+    status: public_ydk_exported
+    notes: MDM Share > as YDK File；页面卡数 40/15。原始40卡公开构筑，深度路线暂未研究。
 changelog:
 - revision: 0.1.0
   date: '2026-12-29'
@@ -3063,6 +3100,9 @@ changelog:
 - revision: 0.2.10
   date: 2026-12-31
   change: MD 2026-12 收录第3批：味美喵、电子龙、召唤兽
+- revision: 0.2.11
+  date: 2026-12-31
+  change: MD 2026-12 第4批DDD；记录MDM限流与下一主题待导入
 protocol:
   authority: current_session_instructions
   tool_schema: runtime
@@ -3089,7 +3129,7 @@ historical_observations:
   result: unknown
   banlist: null
   note: 当前仅有 idle/unknown，不能凭历史会话重建旧局牌谱或计算胜率。
-deck_revisions: { DR-MD-UC-20261229: { deck: D-MD-UNCHAINED, server_name: MD破械, date: 2026-12-29, source: S-MD-UC-20261226, version: 618579da473a53554c57157a41813aabcd9a0fb16e07858aa7747a3406c59322, format: MD, banlist_version: 2026.12.04, banlist_hash: 2666390032, counts: { main: 40, extra: 15, side: 0 }, status: import_validated_readback, description: 公开40+15构筑原样导入，read_deck回读匹配；未开正式对局。 }, DR-MD-BLITZCLIQUE-20261231: { deck: D-MD-BLITZCLIQUE, server_name: MD雷盟, date: 2026-12-31, source: S-MD-BLITZCLIQUE-20261214, version: 72f1c6bbc806e4b5f8b951a83b176cac5ddabd35d3f29727f317ba314d3c9b7b, format: MD, banlist_version: 2026.12.04, banlist_hash: 2666390032, counts: { main: 40, extra: 15, side: 0 }, status: import_validated_readback, description: MDM原始公开YDK导入，read_deck完整数组匹配；未开正式对局。, main: [ 11895663, 23434538, 84401954, 84401954, 84401954, 59438930, 59438930, 14558127, 14558127, 14558127, 58916810, 58916810, 58916810, 22912101, 22912101, 22912101, 85523502, 85523502, 35726888, 49238328, 30945251, 89753095, 89753095, 37654623, 37654623, 37654623, 433377, 48130397, 48130397, 30271097, 30271097, 64049762, 64049762, 64049762, 97045737, 97045737, 97045737, 59921227, 59921227, 23526128 ], extra: [ 54757758, 11765832, 13243124, 87746184, 87746184, 44146295, 3410461, 76666602, 27118421, 33166263, 78397661, 78397661, 93039339, 29301450, 98127546 ], side: [] }, DR-MD-WITCHCRAFTER-20261231: { deck: D-MD-WITCHCRAFTER, server_name: MD魔女术, date: 2026-12-31, source: S-MD-WITCHCRAFTER-20261226, version: fcdcc54af615982255922639250f23e0304496092535c2bee2c69375e9add17d, format: MD, banlist_version: 2026.12.04, banlist_hash: 2666390032, counts: { main: 40, extra: 15, side: 0 }, status: import_validated_readback, description: MDM原始公开YDK导入，read_deck完整数组匹配；未开正式对局。, main: [ 94145021, 94145021, 64756282, 7656689, 7656689, 7656689, 23434538, 70686400, 14558127, 14558127, 14558127, 95245544, 21744288, 42141493, 42141493, 42141493, 22623509, 6071005, 6071005, 6071005, 84523092, 21522601, 27204311, 27204311, 57916305, 57916305, 57916305, 35098357, 32353566, 32353566, 32353566, 73664385, 73664385, 73664385, 48130397, 48130397, 22283204, 6958567, 6958567, 69748261 ], extra: [ 54757758, 11765832, 59400890, 37818794, 9603252, 9603252, 80843006, 33475154, 69964858, 33166263, 34755994, 65741786, 50277355, 29301450, 98127546 ], side: [] }, DR-MD-ARTMAGE-20261231: { deck: D-MD-ARTMAGE, server_name: MD神艺, date: 2026-12-31, source: S-MD-ARTMAGE-20261227, version: 08962ed0c24ff4fc309958f29214bff11b708418399667f46c006d18ae5e25af, format: MD, banlist_version: 2026.12.04, banlist_hash: 2666390032, counts: { main: 42, extra: 15, side: 0 }, status: import_validated_readback, description: MDM原始公开YDK导入，read_deck完整数组匹配；未开正式对局。, main: [ 94145021, 94145021, 23829452, 23829452, 14965712, 14965712, 14965712, 23434538, 14558127, 14558127, 14558127, 97434754, 42141493, 42141493, 97556336, 97556336, 60946049, 34541940, 34541940, 10266279, 43871165, 17473466, 17473466, 17473466, 70488851, 70488851, 74011784, 25311006, 26237713, 26237713, 25661743, 25661743, 25661743, 36709484, 51669847, 48739627, 48739627, 1122030, 48130397, 48130397, 23599634, 44654994 ], extra: [ 54757758, 11765832, 74631897, 74631897, 69946549, 27184601, 27118421, 53589300, 33166263, 5914858, 70636044, 22125101, 29301450, 31822037, 27519978 ], side: [] }, DR-MD-LUNALIGHT-20261231: { deck: D-MD-LUNALIGHT, server_name: MD月光, date: 2026-12-31, source: S-MD-LUNALIGHT-20261210, version: 06074f25801a8fe679038e29b2c78b8fdeff86472c8f896e23595d451da81f73, format: MD, banlist_version: 2026.12.04, banlist_hash: 2666390032, counts: { main: 41, extra: 15, side: 0 }, status: import_validated_readback, description: MDM原始公开YDK导入，read_deck完整数组匹配；未开正式对局。, main: [ 94145021, 23434538, 11317977, 11317977, 11317977, 83190280, 14558127, 14558127, 14558127, 35763582, 35763582, 35618217, 35618217, 14152693, 50546208, 87209160, 87209160, 42141493, 42141493, 42141493, 8379983, 8379983, 8379983, 47705572, 58570206, 58570206, 24094653, 24094653, 48444114, 48444114, 87931906, 81439174, 2344618, 2344618, 57103969, 57103969, 57103969, 65681983, 40366667, 40366667, 40366667 ], extra: [ 81196066, 81196066, 97165977, 88753594, 11321089, 24550676, 24550676, 54701958, 54701958, 91279700, 85115440, 48905153, 66011101, 90091224, 29301450 ], side: [] }, DR-MD-SACRED-BEAST-20261231: { deck: D-MD-SACRED-BEAST, server_name: MD三幻魔, date: 2026-12-31, source: S-MD-SACRED-BEAST-20261229, version: 4736c93828a83e8aa68cfa0483b53e312a4c9a19fbe8eb0913958deacef4be9c, format: MD, banlist_version: 2026.12.04, banlist_hash: 2666390032, counts: { main: 43, extra: 15, side: 0 }, status: import_validated_readback, description: MDM原始公开YDK导入，read_deck完整数组匹配；未开正式对局。, main: [ 97268402, 94145021, 94145021, 59138498, 59138498, 59138498, 23434538, 59438930, 59438930, 59438930, 14558127, 14558127, 14558127, 26084285, 26084285, 26084285, 42141493, 42141493, 42141493, 22734799, 50251045, 50251045, 50251045, 23856331, 96345184, 96345184, 96345184, 7044562, 7044562, 25311006, 89753095, 89753095, 38776201, 38776201, 38776201, 65861210, 65861210, 1259915, 1259915, 1259915, 65681983, 10045474, 50147815 ], extra: [ 15291624, 7894706, 70636044, 41999284, 94259633, 30342076, 34989413, 29301450, 58036229, 5043010, 45112597, 27519978, 98127546, 13203964, 7594154 ], side: [] }, DR-MD-YUMMY-20261231: { deck: D-MD-YUMMY, server_name: MD味美喵, date: 2026-12-31, source: S-MD-YUMMY-20261227, version: 47a32d15134231c8057806fa32d48ee726fe6160d026a6d8a75680a7ccd2fc20, format: MD, banlist_version: 2026.12.04, banlist_hash: 2666390032, counts: { main: 40, extra: 15, side: 0 }, status: import_validated_readback, description: MDM原始公开YDK导入，read_deck完整数组匹配；未开正式对局。, main: [ 46986417, 94145021, 94145021, 97631303, 46789706, 68810435, 68810435, 68810435, 31425736, 4215180, 4215180, 4215180, 10966439, 10966439, 14965712, 14965712, 14965712, 23434538, 59438930, 59438930, 7084129, 14558127, 14558127, 14558127, 73642296, 78010363, 42141493, 42141493, 42141493, 88570003, 27204311, 12266229, 93360904, 66975205, 65681983, 22283204, 29369059, 41350417, 41350417, 41350417 ], extra: [ 59400890, 37818794, 67098897, 31603289, 93192592, 46057733, 79606837, 4891376, 84815190, 30581601, 41999284, 34755994, 65741786, 27381364, 29301450 ], side: [] }, DR-MD-CYBER-DRAGON-20261231: { deck: D-MD-CYBER-DRAGON, server_name: MD电子龙, date: 2026-12-31, source: S-MD-CYBER-DRAGON-20261222, version: 349b14f31d8a9e8c58e757f75a02f35eea360d7b8e8dc18f4820b07c1803361a, format: MD, banlist_version: 2026.12.04, banlist_hash: 2666390032, counts: { main: 60, extra: 15, side: 0 }, status: import_validated_readback, description: MDM原始公开YDK导入，read_deck完整数组匹配；未开正式对局。, main: [ 94145021, 94145021, 1142880, 23434538, 23893227, 23893227, 23893227, 4334811, 14558127, 14558127, 14558127, 6043161, 5370235, 42141493, 42141493, 42141493, 84192580, 84192580, 84192580, 33438265, 43471513, 18616294, 70095154, 56100345, 79436874, 66664203, 3434362, 3434362, 3434362, 81794107, 10604644, 5121528, 45116390, 81101309, 81101309, 41516133, 37630732, 60600126, 60600126, 60600126, 25311006, 52782439, 52782439, 52782439, 78710386, 76136345, 16066654, 4909946, 4909946, 4909946, 64753988, 64753988, 64753988, 84797028, 92058902, 92058902, 92058902, 25274141, 65681983, 79859067 ], extra: [ 84058253, 79229522, 87116928, 30275298, 58069384, 10443957, 38354018, 6821579, 80071619, 32216688, 32216688, 41739381, 22423493, 77856460, 7594154 ], side: [] }, DR-MD-INVOKED-20261231: { deck: D-MD-INVOKED, server_name: MD召唤兽, date: 2026-12-31, source: S-MD-INVOKED-20261229, version: 8aa0607888c82f33552acc947e44ef4af472f5a01330255193c67a032bd77599, format: MD, banlist_version: 2026.12.04, banlist_hash: 2666390032, counts: { main: 40, extra: 15, side: 0 }, status: import_validated_readback, description: MDM原始公开YDK导入，read_deck完整数组匹配；未开正式对局。, main: [ 94145021, 94145021, 23434538, 14558127, 14558127, 14558127, 10673071, 86120751, 86120751, 86120751, 42141493, 42141493, 42141493, 57294268, 57294268, 57294268, 84288367, 84288367, 84288367, 35261759, 35261759, 74063034, 74063034, 25311006, 25311006, 63926180, 63926180, 63926180, 47679935, 47679935, 47679935, 48130397, 48130397, 37432075, 37432075, 37432075, 10045474, 10045474, 10045474, 86319972 ], extra: [ 66532962, 49513164, 43989315, 70383419, 38423248, 80635735, 75286621, 6772168, 11270236, 33166263, 33166263, 84815190, 2220237, 60303245, 29301450 ], side: [] } }
+deck_revisions: { DR-MD-UC-20261229: { deck: D-MD-UNCHAINED, server_name: MD破械, date: 2026-12-29, source: S-MD-UC-20261226, version: 618579da473a53554c57157a41813aabcd9a0fb16e07858aa7747a3406c59322, format: MD, banlist_version: 2026.12.04, banlist_hash: 2666390032, counts: { main: 40, extra: 15, side: 0 }, status: import_validated_readback, description: 公开40+15构筑原样导入，read_deck回读匹配；未开正式对局。 }, DR-MD-BLITZCLIQUE-20261231: { deck: D-MD-BLITZCLIQUE, server_name: MD雷盟, date: 2026-12-31, source: S-MD-BLITZCLIQUE-20261214, version: 72f1c6bbc806e4b5f8b951a83b176cac5ddabd35d3f29727f317ba314d3c9b7b, format: MD, banlist_version: 2026.12.04, banlist_hash: 2666390032, counts: { main: 40, extra: 15, side: 0 }, status: import_validated_readback, description: MDM原始公开YDK导入，read_deck完整数组匹配；未开正式对局。, main: [ 11895663, 23434538, 84401954, 84401954, 84401954, 59438930, 59438930, 14558127, 14558127, 14558127, 58916810, 58916810, 58916810, 22912101, 22912101, 22912101, 85523502, 85523502, 35726888, 49238328, 30945251, 89753095, 89753095, 37654623, 37654623, 37654623, 433377, 48130397, 48130397, 30271097, 30271097, 64049762, 64049762, 64049762, 97045737, 97045737, 97045737, 59921227, 59921227, 23526128 ], extra: [ 54757758, 11765832, 13243124, 87746184, 87746184, 44146295, 3410461, 76666602, 27118421, 33166263, 78397661, 78397661, 93039339, 29301450, 98127546 ], side: [] }, DR-MD-WITCHCRAFTER-20261231: { deck: D-MD-WITCHCRAFTER, server_name: MD魔女术, date: 2026-12-31, source: S-MD-WITCHCRAFTER-20261226, version: fcdcc54af615982255922639250f23e0304496092535c2bee2c69375e9add17d, format: MD, banlist_version: 2026.12.04, banlist_hash: 2666390032, counts: { main: 40, extra: 15, side: 0 }, status: import_validated_readback, description: MDM原始公开YDK导入，read_deck完整数组匹配；未开正式对局。, main: [ 94145021, 94145021, 64756282, 7656689, 7656689, 7656689, 23434538, 70686400, 14558127, 14558127, 14558127, 95245544, 21744288, 42141493, 42141493, 42141493, 22623509, 6071005, 6071005, 6071005, 84523092, 21522601, 27204311, 27204311, 57916305, 57916305, 57916305, 35098357, 32353566, 32353566, 32353566, 73664385, 73664385, 73664385, 48130397, 48130397, 22283204, 6958567, 6958567, 69748261 ], extra: [ 54757758, 11765832, 59400890, 37818794, 9603252, 9603252, 80843006, 33475154, 69964858, 33166263, 34755994, 65741786, 50277355, 29301450, 98127546 ], side: [] }, DR-MD-ARTMAGE-20261231: { deck: D-MD-ARTMAGE, server_name: MD神艺, date: 2026-12-31, source: S-MD-ARTMAGE-20261227, version: 08962ed0c24ff4fc309958f29214bff11b708418399667f46c006d18ae5e25af, format: MD, banlist_version: 2026.12.04, banlist_hash: 2666390032, counts: { main: 42, extra: 15, side: 0 }, status: import_validated_readback, description: MDM原始公开YDK导入，read_deck完整数组匹配；未开正式对局。, main: [ 94145021, 94145021, 23829452, 23829452, 14965712, 14965712, 14965712, 23434538, 14558127, 14558127, 14558127, 97434754, 42141493, 42141493, 97556336, 97556336, 60946049, 34541940, 34541940, 10266279, 43871165, 17473466, 17473466, 17473466, 70488851, 70488851, 74011784, 25311006, 26237713, 26237713, 25661743, 25661743, 25661743, 36709484, 51669847, 48739627, 48739627, 1122030, 48130397, 48130397, 23599634, 44654994 ], extra: [ 54757758, 11765832, 74631897, 74631897, 69946549, 27184601, 27118421, 53589300, 33166263, 5914858, 70636044, 22125101, 29301450, 31822037, 27519978 ], side: [] }, DR-MD-LUNALIGHT-20261231: { deck: D-MD-LUNALIGHT, server_name: MD月光, date: 2026-12-31, source: S-MD-LUNALIGHT-20261210, version: 06074f25801a8fe679038e29b2c78b8fdeff86472c8f896e23595d451da81f73, format: MD, banlist_version: 2026.12.04, banlist_hash: 2666390032, counts: { main: 41, extra: 15, side: 0 }, status: import_validated_readback, description: MDM原始公开YDK导入，read_deck完整数组匹配；未开正式对局。, main: [ 94145021, 23434538, 11317977, 11317977, 11317977, 83190280, 14558127, 14558127, 14558127, 35763582, 35763582, 35618217, 35618217, 14152693, 50546208, 87209160, 87209160, 42141493, 42141493, 42141493, 8379983, 8379983, 8379983, 47705572, 58570206, 58570206, 24094653, 24094653, 48444114, 48444114, 87931906, 81439174, 2344618, 2344618, 57103969, 57103969, 57103969, 65681983, 40366667, 40366667, 40366667 ], extra: [ 81196066, 81196066, 97165977, 88753594, 11321089, 24550676, 24550676, 54701958, 54701958, 91279700, 85115440, 48905153, 66011101, 90091224, 29301450 ], side: [] }, DR-MD-SACRED-BEAST-20261231: { deck: D-MD-SACRED-BEAST, server_name: MD三幻魔, date: 2026-12-31, source: S-MD-SACRED-BEAST-20261229, version: 4736c93828a83e8aa68cfa0483b53e312a4c9a19fbe8eb0913958deacef4be9c, format: MD, banlist_version: 2026.12.04, banlist_hash: 2666390032, counts: { main: 43, extra: 15, side: 0 }, status: import_validated_readback, description: MDM原始公开YDK导入，read_deck完整数组匹配；未开正式对局。, main: [ 97268402, 94145021, 94145021, 59138498, 59138498, 59138498, 23434538, 59438930, 59438930, 59438930, 14558127, 14558127, 14558127, 26084285, 26084285, 26084285, 42141493, 42141493, 42141493, 22734799, 50251045, 50251045, 50251045, 23856331, 96345184, 96345184, 96345184, 7044562, 7044562, 25311006, 89753095, 89753095, 38776201, 38776201, 38776201, 65861210, 65861210, 1259915, 1259915, 1259915, 65681983, 10045474, 50147815 ], extra: [ 15291624, 7894706, 70636044, 41999284, 94259633, 30342076, 34989413, 29301450, 58036229, 5043010, 45112597, 27519978, 98127546, 13203964, 7594154 ], side: [] }, DR-MD-YUMMY-20261231: { deck: D-MD-YUMMY, server_name: MD味美喵, date: 2026-12-31, source: S-MD-YUMMY-20261227, version: 47a32d15134231c8057806fa32d48ee726fe6160d026a6d8a75680a7ccd2fc20, format: MD, banlist_version: 2026.12.04, banlist_hash: 2666390032, counts: { main: 40, extra: 15, side: 0 }, status: import_validated_readback, description: MDM原始公开YDK导入，read_deck完整数组匹配；未开正式对局。, main: [ 46986417, 94145021, 94145021, 97631303, 46789706, 68810435, 68810435, 68810435, 31425736, 4215180, 4215180, 4215180, 10966439, 10966439, 14965712, 14965712, 14965712, 23434538, 59438930, 59438930, 7084129, 14558127, 14558127, 14558127, 73642296, 78010363, 42141493, 42141493, 42141493, 88570003, 27204311, 12266229, 93360904, 66975205, 65681983, 22283204, 29369059, 41350417, 41350417, 41350417 ], extra: [ 59400890, 37818794, 67098897, 31603289, 93192592, 46057733, 79606837, 4891376, 84815190, 30581601, 41999284, 34755994, 65741786, 27381364, 29301450 ], side: [] }, DR-MD-CYBER-DRAGON-20261231: { deck: D-MD-CYBER-DRAGON, server_name: MD电子龙, date: 2026-12-31, source: S-MD-CYBER-DRAGON-20261222, version: 349b14f31d8a9e8c58e757f75a02f35eea360d7b8e8dc18f4820b07c1803361a, format: MD, banlist_version: 2026.12.04, banlist_hash: 2666390032, counts: { main: 60, extra: 15, side: 0 }, status: import_validated_readback, description: MDM原始公开YDK导入，read_deck完整数组匹配；未开正式对局。, main: [ 94145021, 94145021, 1142880, 23434538, 23893227, 23893227, 23893227, 4334811, 14558127, 14558127, 14558127, 6043161, 5370235, 42141493, 42141493, 42141493, 84192580, 84192580, 84192580, 33438265, 43471513, 18616294, 70095154, 56100345, 79436874, 66664203, 3434362, 3434362, 3434362, 81794107, 10604644, 5121528, 45116390, 81101309, 81101309, 41516133, 37630732, 60600126, 60600126, 60600126, 25311006, 52782439, 52782439, 52782439, 78710386, 76136345, 16066654, 4909946, 4909946, 4909946, 64753988, 64753988, 64753988, 84797028, 92058902, 92058902, 92058902, 25274141, 65681983, 79859067 ], extra: [ 84058253, 79229522, 87116928, 30275298, 58069384, 10443957, 38354018, 6821579, 80071619, 32216688, 32216688, 41739381, 22423493, 77856460, 7594154 ], side: [] }, DR-MD-INVOKED-20261231: { deck: D-MD-INVOKED, server_name: MD召唤兽, date: 2026-12-31, source: S-MD-INVOKED-20261229, version: 8aa0607888c82f33552acc947e44ef4af472f5a01330255193c67a032bd77599, format: MD, banlist_version: 2026.12.04, banlist_hash: 2666390032, counts: { main: 40, extra: 15, side: 0 }, status: import_validated_readback, description: MDM原始公开YDK导入，read_deck完整数组匹配；未开正式对局。, main: [ 94145021, 94145021, 23434538, 14558127, 14558127, 14558127, 10673071, 86120751, 86120751, 86120751, 42141493, 42141493, 42141493, 57294268, 57294268, 57294268, 84288367, 84288367, 84288367, 35261759, 35261759, 74063034, 74063034, 25311006, 25311006, 63926180, 63926180, 63926180, 47679935, 47679935, 47679935, 48130397, 48130397, 37432075, 37432075, 37432075, 10045474, 10045474, 10045474, 86319972 ], extra: [ 66532962, 49513164, 43989315, 70383419, 38423248, 80635735, 75286621, 6772168, 11270236, 33166263, 33166263, 84815190, 2220237, 60303245, 29301450 ], side: [] }, DR-MD-DDD-20261231: { deck: D-MD-DDD, server_name: MD DDD, date: 2026-12-31, source: S-MD-DDD-20261227, version: ac29eca0c667f7b3332f64f60a0661873adcc143f38ef92ccf06ceb1c8fea0ac, format: MD, banlist_version: 2026.12.04, banlist_hash: 2666390032, counts: { main: 40, extra: 15, side: 0 }, status: import_validated_readback, description: MDM原始公开YDK导入，read_deck完整数组匹配；未开正式对局。, main: [ 49036338, 94145021, 94145021, 11609969, 11609969, 11609969, 72291412, 23434538, 38814750, 42382265, 42382265, 67322708, 59438930, 14558127, 14558127, 14558127, 72181263, 46796664, 28406301, 28406301, 42141493, 42141493, 41546, 5997110, 20715411, 20715411, 20715411, 25311006, 25311006, 89558743, 89558743, 32665564, 46372010, 46372010, 46372010, 65681983, 40366667, 40366667, 40366667, 9765723 ], extra: [ 74583607, 11852093, 71398055, 70576413, 44852429, 6766208, 3758046, 32232538, 71612253, 79559912, 46593546, 46593546, 30998403, 9024198, 9024198 ], side: [] } }
 experiments: {}
 deck_revision_template:
   deck_id: null
