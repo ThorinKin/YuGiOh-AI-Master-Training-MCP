@@ -1,7 +1,7 @@
 # Yu-Gi-Oh! AI 策略知识库 v0.2.0 | UTF-8
 meta:
   schema_version: '1.1'
-  revision: 0.2.7
+  revision: 0.2.8
   purpose: AI 自己操作、识别敌方构筑、查展开路线、规划手坑、记录复盘
   source_priority:
   - server_referee
@@ -114,7 +114,7 @@ meta:
     - followup
     - unresolved
     notes: steps 可用编号动作字符串；成熟路线逐步升级为原子结构。缺失步骤不得编造为 run_plan。
-  updated_at: '2026-12-29'
+  updated_at: '2026-12-31'
   last_reviewed_duel_id: c9681966
 general:
   recognition:
@@ -815,6 +815,31 @@ deck_index:
     main_count: 40
     extra_count: 15
     side_count: 0
+- id: D-MD-BLITZCLIQUE
+  name: 雷盟（Blitzclique）
+  server_name: MD雷盟
+  tags:
+  - MD
+  - 雷盟
+  - 2026-12
+  - 公开构筑
+  discriminators: 晶粒雷盟兵、浪涌雷盟兵、电磁干扰雷盟兵；卡效确认破坏己方以外卡触发检索，手卡特召及召唤限制。
+  evidence:
+  - S-MD-BLITZCLIQUE-20261214
+  format_refs:
+  - F-MD-2026-12
+  revision_ids:
+  - DR-MD-BLITZCLIQUE-20261231
+  server_list: public_list_imported_confirmed
+  server_validation:
+    format: MD
+    banlist_version: 2026.12.04
+    valid: true
+    verified_at: 2026-12-31
+    main_count: 40
+    extra_count: 15
+    side_count: 0
+  learning_status: card_checked; deep_strategy_pending
 routes:
 - id: R-RB-001
   deck: D-MD-ROLAD-BRANDED
@@ -2022,9 +2047,11 @@ research_queue:
     - order: 5
       theme: Blitzclique
       master_i_count: 5
-      server_name: null
-      status: public_source_found
+      server_name: MD雷盟
+      status: imported_md_validated
       public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/blitzclique/younglank/oxsck
+      learning_notes: 原始YDK导入、读回完全匹配；三张核心雷盟怪兽MCP卡效核对；深度路线待学习。
+      version: 72f1c6bbc806e4b5f8b951a83b176cac5ddabd35d3f29727f317ba314d3c9b7b
     - order: 6
       theme: Witchcrafter
       master_i_count: 5
@@ -2302,12 +2329,12 @@ research_queue:
       status: public_source_found
       public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/zombies/hamburglar/zrovJ
     progress:
-      new_import_validated: 1
+      new_import_validated: 2
       existing_candidates: 5
       full_route_duel_tested: 0
-      notes: 所有7套均经validate_deck确认当前MD卡表2026.12.04。MD黑魔导读回确认含黑魔导与光暗核心。已有5个主题候选还需核对公开代表牌表、最新路线；恐啡肽额外保留。破械公开牌表已读回完全匹配；未开房。 全51主题已找到本月公开牌表入口；除破械及已有构筑，仅候选链接和部分玩家笔记，待逐张读取与验牌。 本次追加三套光暗主题核心核对、赫焉龙桥接及黑魔导阵条件分支，未实战回放。并行记录称已独立验证7套；本次单独调用临时验证被拦截，保留既有记录而不声称本次直接验证。
+      notes: 所有7套均经validate_deck确认当前MD卡表2026.12.04。MD黑魔导读回确认含黑魔导与光暗核心。已有5个主题候选还需核对公开代表牌表、最新路线；恐啡肽额外保留。破械公开牌表已读回完全匹配；未开房。 全51主题已找到本月公开牌表入口；除破械及已有构筑，仅候选链接和部分玩家笔记，待逐张读取与验牌。 本次追加三套光暗主题核心核对、赫焉龙桥接及黑魔导阵条件分支，未实战回放。并行记录称已独立验证7套；本次单独调用临时验证被拦截，保留既有记录而不声称本次直接验证。 2026-12-31新增MD雷盟，原始YDK导入并读回匹配，MD 2026.12.04。收录优先，深度学习后置。
       existing_md_validated: 6
-      server_total_validated: 7
+      server_total_validated: 8
       source_candidates: 51
       master_i_source_candidates: 48
       notes_reviewed: 22
@@ -2334,9 +2361,9 @@ research_queue:
       status: notes_reviewed
     - theme: Blitzclique
       url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/blitzclique/younglank/oxsck
-      notes: 玩家建议以灰/Purge干扰Mind Shuffle；指南待读，完整牌表卡号未核对。
+      notes: 玩家建议以灰/Purge干扰Mind Shuffle；指南待读，完整牌表卡号未核对。 已通过MDM原始YDK导出核对40/15并成功导入，核心卡MCP查证；完整路线尚未验证。
       source_type: master_i
-      status: notes_reviewed
+      status: public_ydk_import_validated_readback
     - theme: Witchcrafter
       url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/witchcrafter/kelincilaut/4CLdW
       notes: 玩家探索Pupils复制Confession在对方回合召唤Aeon；条件与卡号未核对。
@@ -2540,7 +2567,7 @@ research_queue:
       url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/zombies/hamburglar/zrovJ
       source_type: master_i
       status: candidate_link_only
-    next: 优先高频：先比对烙印光暗、光暗、黑魔导光暗已保留构筑，再导入Blitzclique、Witchcrafter，其余按序。
+    next: 先完成剩余44个主题代表牌表收录：从Witchcrafter起按样本数降序；MDM分享菜单原始YDK导出，import_deck合法后read_deck核对，不开正式对局。
   coverage: 全量不是穷举5张任意起手：按等价启动、冗余件、费用、阻抗序列和额外条件做代表类；对不可判定分支补实战。
 reviews:
 - id: REV-0001
@@ -2743,6 +2770,14 @@ sources:
     date: 2026-12-27
     url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/chaos-ritual/al_amiin10/dWAka
     description: 42卡Master I纯ROLAD来源候选；未比对完整精确牌表。
+  S-MD-BLITZCLIQUE-20261214:
+    title: YoungLank - Blitzclique Master I (December 2026)
+    url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/blitzclique/younglank/oxsck
+    source_type: master_i
+    date: 2026-12-14
+    accessed_at: 2026-12-31
+    status: public_ydk_exported
+    notes: MDM Share > as YDK File，读导出生成的YDK，网页数量核对40+15。作者建议灰流丽/统御清除阻止Mind Shuffle（玩家报告）。
 changelog:
 - revision: 0.1.0
   date: '2026-12-29'
@@ -2771,6 +2806,9 @@ changelog:
 - revision: 0.2.7
   date: 2026-12-29
   change: 合并并行更新：烙印光暗、黑魔导光暗裁判卡效与来源路线；保留51主题来源和验证进度
+- revision: 0.2.8
+  date: 2026-12-31
+  change: MD 2026-12 收录：雷盟原始 YDK 导入、验证、读回；收录优先
 protocol:
   authority: current_session_instructions
   tool_schema: runtime
@@ -2797,7 +2835,7 @@ historical_observations:
   result: unknown
   banlist: null
   note: 当前仅有 idle/unknown，不能凭历史会话重建旧局牌谱或计算胜率。
-deck_revisions: { DR-MD-UC-20261229: { deck: D-MD-UNCHAINED, server_name: MD破械, date: 2026-12-29, source: S-MD-UC-20261226, version: 618579da473a53554c57157a41813aabcd9a0fb16e07858aa7747a3406c59322, format: MD, banlist_version: 2026.12.04, banlist_hash: 2666390032, counts: { main: 40, extra: 15, side: 0 }, status: import_validated_readback, description: 公开40+15构筑原样导入，read_deck回读匹配；未开正式对局。 } }
+deck_revisions: { DR-MD-UC-20261229: { deck: D-MD-UNCHAINED, server_name: MD破械, date: 2026-12-29, source: S-MD-UC-20261226, version: 618579da473a53554c57157a41813aabcd9a0fb16e07858aa7747a3406c59322, format: MD, banlist_version: 2026.12.04, banlist_hash: 2666390032, counts: { main: 40, extra: 15, side: 0 }, status: import_validated_readback, description: 公开40+15构筑原样导入，read_deck回读匹配；未开正式对局。 }, DR-MD-BLITZCLIQUE-20261231: { deck: D-MD-BLITZCLIQUE, server_name: MD雷盟, date: 2026-12-31, source: S-MD-BLITZCLIQUE-20261214, version: 72f1c6bbc806e4b5f8b951a83b176cac5ddabd35d3f29727f317ba314d3c9b7b, format: MD, banlist_version: 2026.12.04, banlist_hash: 2666390032, counts: { main: 40, extra: 15, side: 0 }, status: import_validated_readback, description: MDM原始公开YDK导入，read_deck完整数组匹配；未开正式对局。, main: [ 11895663, 23434538, 84401954, 84401954, 84401954, 59438930, 59438930, 14558127, 14558127, 14558127, 58916810, 58916810, 58916810, 22912101, 22912101, 22912101, 85523502, 85523502, 35726888, 49238328, 30945251, 89753095, 89753095, 37654623, 37654623, 37654623, 433377, 48130397, 48130397, 30271097, 30271097, 64049762, 64049762, 64049762, 97045737, 97045737, 97045737, 59921227, 59921227, 23526128 ], extra: [ 54757758, 11765832, 13243124, 87746184, 87746184, 44146295, 3410461, 76666602, 27118421, 33166263, 78397661, 78397661, 93039339, 29301450, 98127546 ], side: [] } }
 experiments: {}
 deck_revision_template:
   deck_id: null
