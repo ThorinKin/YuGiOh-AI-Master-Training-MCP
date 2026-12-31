@@ -1,7 +1,7 @@
 # Yu-Gi-Oh! AI 策略知识库 v0.2.0 | UTF-8
 meta:
   schema_version: '1.1'
-  revision: 0.2.8
+  revision: 0.2.9
   purpose: AI 自己操作、识别敌方构筑、查展开路线、规划手坑、记录复盘
   source_priority:
   - server_referee
@@ -837,6 +837,106 @@ deck_index:
     valid: true
     verified_at: 2026-12-31
     main_count: 40
+    extra_count: 15
+    side_count: 0
+  learning_status: card_checked; deep_strategy_pending
+- id: D-MD-WITCHCRAFTER
+  name: 魔女术（Witchcrafter）
+  server_name: MD魔女术
+  tags:
+  - MD
+  - 魔女术
+  - 2026-12
+  - 公开构筑
+  discriminators: 魔女术工匠·商标女巫6071005、魔女术学童组合69964858、魔女术混乱融合35098357。学童在双方主要/战斗阶段检索或复制手卡通常/速攻魔女术魔法；商标被对手效果移除时可在墓地复活并解放对手怪兽。
+  evidence:
+  - S-MD-WITCHCRAFTER-20261226
+  format_refs:
+  - F-MD-2026-12
+  revision_ids:
+  - DR-MD-WITCHCRAFTER-20261231
+  server_list: public_list_imported_confirmed
+  server_validation:
+    format: MD
+    banlist_version: 2026.12.04
+    valid: true
+    verified_at: 2026-12-31
+    main_count: 40
+    extra_count: 15
+    side_count: 0
+  learning_status: card_checked; deep_strategy_pending
+- id: D-MD-ARTMAGE
+  name: 神艺（Artmage）
+  server_name: MD神艺
+  tags:
+  - MD
+  - 神艺
+  - 2026-12
+  - 公开构筑
+  discriminators: 神艺学之狱神兽23829452、神艺学徒 莉泰拉97434754、神艺智慧少女74631897。狱神兽限制额外融合并可双方主要阶段融合；莉泰拉对方主要阶段从手/墓特召其他神艺后回手；智慧少女特召时盖神艺魔陷、对方回合融合。
+  evidence:
+  - S-MD-ARTMAGE-20261227
+  format_refs:
+  - F-MD-2026-12
+  revision_ids:
+  - DR-MD-ARTMAGE-20261231
+  server_list: public_list_imported_confirmed
+  server_validation:
+    format: MD
+    banlist_version: 2026.12.04
+    valid: true
+    verified_at: 2026-12-31
+    main_count: 42
+    extra_count: 15
+    side_count: 0
+  learning_status: card_checked; deep_strategy_pending
+- id: D-MD-LUNALIGHT
+  name: 月光（Lunalight）
+  server_name: MD月光
+  tags:
+  - MD
+  - 月光
+  - 2026-12
+  - 公开构筑
+  discriminators: 月光金狮子8379983、月光舞狮子神姬54701958。金狮子召唤/特召检索后丢手并可回收送墓月光；神姬需指定融合素材、不受非月光卡效、双方回合支付额外月光送墓破坏对方全部特殊召唤怪兽。
+  evidence:
+  - S-MD-LUNALIGHT-20261210
+  format_refs:
+  - F-MD-2026-12
+  revision_ids:
+  - DR-MD-LUNALIGHT-20261231
+  server_list: public_list_imported_confirmed
+  server_validation:
+    format: MD
+    banlist_version: 2026.12.04
+    valid: true
+    verified_at: 2026-12-31
+    main_count: 41
+    extra_count: 15
+    side_count: 0
+  learning_status: card_checked; deep_strategy_pending
+- id: D-MD-SACRED-BEAST
+  name: 三幻魔（Sacred Beast）
+  server_name: MD三幻魔
+  tags:
+  - MD
+  - 三幻魔
+  - 2026-12
+  - 公开构筑
+  discriminators: 三幻魔的殉教者59138498、无穷之三幻魔-幻魔皇 拉比艾尔96345184。殉教者登场表侧放置三幻魔场地/永续魔陷；拉比艾尔展示检索并丢手，双方回合解放另外两只三幻魔怪兽破坏对方怪兽。
+  evidence:
+  - S-MD-SACRED-BEAST-20261229
+  format_refs:
+  - F-MD-2026-12
+  revision_ids:
+  - DR-MD-SACRED-BEAST-20261231
+  server_list: public_list_imported_confirmed
+  server_validation:
+    format: MD
+    banlist_version: 2026.12.04
+    valid: true
+    verified_at: 2026-12-31
+    main_count: 43
     extra_count: 15
     side_count: 0
   learning_status: card_checked; deep_strategy_pending
@@ -2055,27 +2155,35 @@ research_queue:
     - order: 6
       theme: Witchcrafter
       master_i_count: 5
-      server_name: null
-      status: public_source_found
+      server_name: MD魔女术
+      status: imported_md_validated
       public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/witchcrafter/kelincilaut/4CLdW
+      learning_notes: 原始YDK导入、读回完全匹配；核心MCP卡效核对，深度学习待完成。
+      version: fcdcc54af615982255922639250f23e0304496092535c2bee2c69375e9add17d
     - order: 7
       theme: Artmage
       master_i_count: 4
-      server_name: null
-      status: public_source_found
+      server_name: MD神艺
+      status: imported_md_validated
       public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/artmage/iaito/3ltNR
+      learning_notes: 原始YDK导入、读回完全匹配；核心MCP卡效核对，深度学习待完成。
+      version: 08962ed0c24ff4fc309958f29214bff11b708418399667f46c006d18ae5e25af
     - order: 8
       theme: Lunalight
       master_i_count: 4
-      server_name: null
-      status: public_source_found
+      server_name: MD月光
+      status: imported_md_validated
       public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/lunalight/%E2%99%A1yumi%E2%99%A1/2-Fi0
+      learning_notes: 原始YDK导入、读回完全匹配；核心MCP卡效核对，深度学习待完成。
+      version: 06074f25801a8fe679038e29b2c78b8fdeff86472c8f896e23595d451da81f73
     - order: 9
       theme: Sacred Beast
       master_i_count: 4
-      server_name: null
-      status: public_source_found
+      server_name: MD三幻魔
+      status: imported_md_validated
       public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/sacred-beast/penton/_MDGu
+      learning_notes: 原始YDK导入、读回完全匹配；核心MCP卡效核对，深度学习待完成。
+      version: 4736c93828a83e8aa68cfa0483b53e312a4c9a19fbe8eb0913958deacef4be9c
     - order: 10
       theme: Sky Striker
       master_i_count: 4
@@ -2329,12 +2437,12 @@ research_queue:
       status: public_source_found
       public_source: https://www.masterduelmeta.com/top-decks/master-i/december-2026/zombies/hamburglar/zrovJ
     progress:
-      new_import_validated: 2
+      new_import_validated: 6
       existing_candidates: 5
       full_route_duel_tested: 0
-      notes: 所有7套均经validate_deck确认当前MD卡表2026.12.04。MD黑魔导读回确认含黑魔导与光暗核心。已有5个主题候选还需核对公开代表牌表、最新路线；恐啡肽额外保留。破械公开牌表已读回完全匹配；未开房。 全51主题已找到本月公开牌表入口；除破械及已有构筑，仅候选链接和部分玩家笔记，待逐张读取与验牌。 本次追加三套光暗主题核心核对、赫焉龙桥接及黑魔导阵条件分支，未实战回放。并行记录称已独立验证7套；本次单独调用临时验证被拦截，保留既有记录而不声称本次直接验证。 2026-12-31新增MD雷盟，原始YDK导入并读回匹配，MD 2026.12.04。收录优先，深度学习后置。
+      notes: 所有7套均经validate_deck确认当前MD卡表2026.12.04。MD黑魔导读回确认含黑魔导与光暗核心。已有5个主题候选还需核对公开代表牌表、最新路线；恐啡肽额外保留。破械公开牌表已读回完全匹配；未开房。 全51主题已找到本月公开牌表入口；除破械及已有构筑，仅候选链接和部分玩家笔记，待逐张读取与验牌。 本次追加三套光暗主题核心核对、赫焉龙桥接及黑魔导阵条件分支，未实战回放。并行记录称已独立验证7套；本次单独调用临时验证被拦截，保留既有记录而不声称本次直接验证。 2026-12-31新增MD雷盟，原始YDK导入并读回匹配，MD 2026.12.04。收录优先，深度学习后置。 第二批魔女术、神艺、月光、三幻魔已原样导入并读回，MD 2026.12.04。
       existing_md_validated: 6
-      server_total_validated: 8
+      server_total_validated: 12
       source_candidates: 51
       master_i_source_candidates: 48
       notes_reviewed: 22
@@ -2366,23 +2474,24 @@ research_queue:
       status: public_ydk_import_validated_readback
     - theme: Witchcrafter
       url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/witchcrafter/kelincilaut/4CLdW
-      notes: 玩家探索Pupils复制Confession在对方回合召唤Aeon；条件与卡号未核对。
+      notes: 玩家探索Pupils复制Confession在对方回合召唤Aeon；条件与卡号未核对。 原始YDK已通过MD导入、read_deck全数组核对，核心卡MCP检查；深度路线待学习。
       source_type: master_i
-      status: notes_reviewed
+      status: public_ydk_import_validated_readback
     - theme: Artmage
       url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/artmage/iaito/3ltNR
       source_type: master_i
-      status: candidate_link_only
+      status: public_ydk_import_validated_readback
+      notes: 原始YDK已通过MD导入、read_deck全数组核对，核心卡MCP检查；深度路线待学习。
     - theme: Lunalight
       url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/lunalight/%E2%99%A1yumi%E2%99%A1/2-Fi0
       source_type: master_i
-      status: notes_reviewed
-      notes: 玩家报告黑暗反叛转Ophion阻止高星仪式登场；仅为待核对的构筑对策，不代表完整路线。
+      status: public_ydk_import_validated_readback
+      notes: 玩家报告黑暗反叛转Ophion阻止高星仪式登场；仅为待核对的构筑对策，不代表完整路线。 原始YDK已通过MD导入、read_deck全数组核对，核心卡MCP检查；深度路线待学习。
     - theme: Sacred Beast
       url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/sacred-beast/penton/_MDGu
       source_type: master_i
-      status: notes_reviewed
-      notes: 玩家报告纯光暗是较难长盘对局，后场破坏及黑混沌带来的交互需要研究；额外细节未核对。
+      status: public_ydk_import_validated_readback
+      notes: 玩家报告纯光暗是较难长盘对局，后场破坏及黑混沌带来的交互需要研究；额外细节未核对。 原始YDK已通过MD导入、read_deck全数组核对，核心卡MCP检查；深度路线待学习。
     - theme: Sky Striker
       url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/sky-striker/shmoneyy/Mixxx
       source_type: master_i
@@ -2567,7 +2676,7 @@ research_queue:
       url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/zombies/hamburglar/zrovJ
       source_type: master_i
       status: candidate_link_only
-    next: 先完成剩余44个主题代表牌表收录：从Witchcrafter起按样本数降序；MDM分享菜单原始YDK导出，import_deck合法后read_deck核对，不开正式对局。
+    next: 从Yummy、Cyber Dragon、Invoked继续按样本数降序收录剩余40主题；先收录再深度学习。
   coverage: 全量不是穷举5张任意起手：按等价启动、冗余件、费用、阻抗序列和额外条件做代表类；对不可判定分支补实战。
 reviews:
 - id: REV-0001
@@ -2778,6 +2887,38 @@ sources:
     accessed_at: 2026-12-31
     status: public_ydk_exported
     notes: MDM Share > as YDK File，读导出生成的YDK，网页数量核对40+15。作者建议灰流丽/统御清除阻止Mind Shuffle（玩家报告）。
+  S-MD-WITCHCRAFTER-20261226:
+    title: kelincilaut - Witchcrafter Master I (December 2026)
+    url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/witchcrafter/kelincilaut/4CLdW
+    source_type: master_i
+    date: 2026-12-26
+    accessed_at: 2026-12-31
+    status: public_ydk_exported
+    notes: MDM Share > as YDK File；页面卡数 40/15。玩家报告学童复制混乱融合，试图在对手回合融合召唤Aeon；具体素材、完整路线尚未实战验证。
+  S-MD-ARTMAGE-20261227:
+    title: iaito - Artmage Master I (December 2026)
+    url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/artmage/iaito/3ltNR
+    source_type: master_i
+    date: 2026-12-27
+    accessed_at: 2026-12-31
+    status: public_ydk_exported
+    notes: MDM Share > as YDK File；页面卡数 42/15。作者未提供可复现展开路线；深度学习后置。
+  S-MD-LUNALIGHT-20261210:
+    title: ♡Yumi♡ - Lunalight Master I (December 2026)
+    url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/lunalight/%E2%99%A1yumi%E2%99%A1/2-Fi0
+    source_type: master_i
+    date: 2026-12-10
+    accessed_at: 2026-12-31
+    status: public_ydk_exported
+    notes: MDM Share > as YDK File；页面卡数 41/15。玩家报告借Dark Rebellion转Ophion预防高星仪式；仅构筑对策，完整路线待查。
+  S-MD-SACRED-BEAST-20261229:
+    title: Penton - Sacred Beast Master I (December 2026)
+    url: https://www.masterduelmeta.com/top-decks/master-i/december-2026/sacred-beast/penton/_MDGu
+    source_type: master_i
+    date: 2026-12-29
+    accessed_at: 2026-12-31
+    status: public_ydk_exported
+    notes: MDM Share > as YDK File；页面卡数 43/15。玩家报告纯光暗较难长盘对局；针对后场及黑混沌的具体路线后置。
 changelog:
 - revision: 0.1.0
   date: '2026-12-29'
@@ -2809,6 +2950,9 @@ changelog:
 - revision: 0.2.8
   date: 2026-12-31
   change: MD 2026-12 收录：雷盟原始 YDK 导入、验证、读回；收录优先
+- revision: 0.2.9
+  date: 2026-12-31
+  change: MD 2026-12 收录第2批：魔女术、神艺、月光、三幻魔，公开YDK及MD验证读回
 protocol:
   authority: current_session_instructions
   tool_schema: runtime
@@ -2835,7 +2979,7 @@ historical_observations:
   result: unknown
   banlist: null
   note: 当前仅有 idle/unknown，不能凭历史会话重建旧局牌谱或计算胜率。
-deck_revisions: { DR-MD-UC-20261229: { deck: D-MD-UNCHAINED, server_name: MD破械, date: 2026-12-29, source: S-MD-UC-20261226, version: 618579da473a53554c57157a41813aabcd9a0fb16e07858aa7747a3406c59322, format: MD, banlist_version: 2026.12.04, banlist_hash: 2666390032, counts: { main: 40, extra: 15, side: 0 }, status: import_validated_readback, description: 公开40+15构筑原样导入，read_deck回读匹配；未开正式对局。 }, DR-MD-BLITZCLIQUE-20261231: { deck: D-MD-BLITZCLIQUE, server_name: MD雷盟, date: 2026-12-31, source: S-MD-BLITZCLIQUE-20261214, version: 72f1c6bbc806e4b5f8b951a83b176cac5ddabd35d3f29727f317ba314d3c9b7b, format: MD, banlist_version: 2026.12.04, banlist_hash: 2666390032, counts: { main: 40, extra: 15, side: 0 }, status: import_validated_readback, description: MDM原始公开YDK导入，read_deck完整数组匹配；未开正式对局。, main: [ 11895663, 23434538, 84401954, 84401954, 84401954, 59438930, 59438930, 14558127, 14558127, 14558127, 58916810, 58916810, 58916810, 22912101, 22912101, 22912101, 85523502, 85523502, 35726888, 49238328, 30945251, 89753095, 89753095, 37654623, 37654623, 37654623, 433377, 48130397, 48130397, 30271097, 30271097, 64049762, 64049762, 64049762, 97045737, 97045737, 97045737, 59921227, 59921227, 23526128 ], extra: [ 54757758, 11765832, 13243124, 87746184, 87746184, 44146295, 3410461, 76666602, 27118421, 33166263, 78397661, 78397661, 93039339, 29301450, 98127546 ], side: [] } }
+deck_revisions: { DR-MD-UC-20261229: { deck: D-MD-UNCHAINED, server_name: MD破械, date: 2026-12-29, source: S-MD-UC-20261226, version: 618579da473a53554c57157a41813aabcd9a0fb16e07858aa7747a3406c59322, format: MD, banlist_version: 2026.12.04, banlist_hash: 2666390032, counts: { main: 40, extra: 15, side: 0 }, status: import_validated_readback, description: 公开40+15构筑原样导入，read_deck回读匹配；未开正式对局。 }, DR-MD-BLITZCLIQUE-20261231: { deck: D-MD-BLITZCLIQUE, server_name: MD雷盟, date: 2026-12-31, source: S-MD-BLITZCLIQUE-20261214, version: 72f1c6bbc806e4b5f8b951a83b176cac5ddabd35d3f29727f317ba314d3c9b7b, format: MD, banlist_version: 2026.12.04, banlist_hash: 2666390032, counts: { main: 40, extra: 15, side: 0 }, status: import_validated_readback, description: MDM原始公开YDK导入，read_deck完整数组匹配；未开正式对局。, main: [ 11895663, 23434538, 84401954, 84401954, 84401954, 59438930, 59438930, 14558127, 14558127, 14558127, 58916810, 58916810, 58916810, 22912101, 22912101, 22912101, 85523502, 85523502, 35726888, 49238328, 30945251, 89753095, 89753095, 37654623, 37654623, 37654623, 433377, 48130397, 48130397, 30271097, 30271097, 64049762, 64049762, 64049762, 97045737, 97045737, 97045737, 59921227, 59921227, 23526128 ], extra: [ 54757758, 11765832, 13243124, 87746184, 87746184, 44146295, 3410461, 76666602, 27118421, 33166263, 78397661, 78397661, 93039339, 29301450, 98127546 ], side: [] }, DR-MD-WITCHCRAFTER-20261231: { deck: D-MD-WITCHCRAFTER, server_name: MD魔女术, date: 2026-12-31, source: S-MD-WITCHCRAFTER-20261226, version: fcdcc54af615982255922639250f23e0304496092535c2bee2c69375e9add17d, format: MD, banlist_version: 2026.12.04, banlist_hash: 2666390032, counts: { main: 40, extra: 15, side: 0 }, status: import_validated_readback, description: MDM原始公开YDK导入，read_deck完整数组匹配；未开正式对局。, main: [ 94145021, 94145021, 64756282, 7656689, 7656689, 7656689, 23434538, 70686400, 14558127, 14558127, 14558127, 95245544, 21744288, 42141493, 42141493, 42141493, 22623509, 6071005, 6071005, 6071005, 84523092, 21522601, 27204311, 27204311, 57916305, 57916305, 57916305, 35098357, 32353566, 32353566, 32353566, 73664385, 73664385, 73664385, 48130397, 48130397, 22283204, 6958567, 6958567, 69748261 ], extra: [ 54757758, 11765832, 59400890, 37818794, 9603252, 9603252, 80843006, 33475154, 69964858, 33166263, 34755994, 65741786, 50277355, 29301450, 98127546 ], side: [] }, DR-MD-ARTMAGE-20261231: { deck: D-MD-ARTMAGE, server_name: MD神艺, date: 2026-12-31, source: S-MD-ARTMAGE-20261227, version: 08962ed0c24ff4fc309958f29214bff11b708418399667f46c006d18ae5e25af, format: MD, banlist_version: 2026.12.04, banlist_hash: 2666390032, counts: { main: 42, extra: 15, side: 0 }, status: import_validated_readback, description: MDM原始公开YDK导入，read_deck完整数组匹配；未开正式对局。, main: [ 94145021, 94145021, 23829452, 23829452, 14965712, 14965712, 14965712, 23434538, 14558127, 14558127, 14558127, 97434754, 42141493, 42141493, 97556336, 97556336, 60946049, 34541940, 34541940, 10266279, 43871165, 17473466, 17473466, 17473466, 70488851, 70488851, 74011784, 25311006, 26237713, 26237713, 25661743, 25661743, 25661743, 36709484, 51669847, 48739627, 48739627, 1122030, 48130397, 48130397, 23599634, 44654994 ], extra: [ 54757758, 11765832, 74631897, 74631897, 69946549, 27184601, 27118421, 53589300, 33166263, 5914858, 70636044, 22125101, 29301450, 31822037, 27519978 ], side: [] }, DR-MD-LUNALIGHT-20261231: { deck: D-MD-LUNALIGHT, server_name: MD月光, date: 2026-12-31, source: S-MD-LUNALIGHT-20261210, version: 06074f25801a8fe679038e29b2c78b8fdeff86472c8f896e23595d451da81f73, format: MD, banlist_version: 2026.12.04, banlist_hash: 2666390032, counts: { main: 41, extra: 15, side: 0 }, status: import_validated_readback, description: MDM原始公开YDK导入，read_deck完整数组匹配；未开正式对局。, main: [ 94145021, 23434538, 11317977, 11317977, 11317977, 83190280, 14558127, 14558127, 14558127, 35763582, 35763582, 35618217, 35618217, 14152693, 50546208, 87209160, 87209160, 42141493, 42141493, 42141493, 8379983, 8379983, 8379983, 47705572, 58570206, 58570206, 24094653, 24094653, 48444114, 48444114, 87931906, 81439174, 2344618, 2344618, 57103969, 57103969, 57103969, 65681983, 40366667, 40366667, 40366667 ], extra: [ 81196066, 81196066, 97165977, 88753594, 11321089, 24550676, 24550676, 54701958, 54701958, 91279700, 85115440, 48905153, 66011101, 90091224, 29301450 ], side: [] }, DR-MD-SACRED-BEAST-20261231: { deck: D-MD-SACRED-BEAST, server_name: MD三幻魔, date: 2026-12-31, source: S-MD-SACRED-BEAST-20261229, version: 4736c93828a83e8aa68cfa0483b53e312a4c9a19fbe8eb0913958deacef4be9c, format: MD, banlist_version: 2026.12.04, banlist_hash: 2666390032, counts: { main: 43, extra: 15, side: 0 }, status: import_validated_readback, description: MDM原始公开YDK导入，read_deck完整数组匹配；未开正式对局。, main: [ 97268402, 94145021, 94145021, 59138498, 59138498, 59138498, 23434538, 59438930, 59438930, 59438930, 14558127, 14558127, 14558127, 26084285, 26084285, 26084285, 42141493, 42141493, 42141493, 22734799, 50251045, 50251045, 50251045, 23856331, 96345184, 96345184, 96345184, 7044562, 7044562, 25311006, 89753095, 89753095, 38776201, 38776201, 38776201, 65861210, 65861210, 1259915, 1259915, 1259915, 65681983, 10045474, 50147815 ], extra: [ 15291624, 7894706, 70636044, 41999284, 94259633, 30342076, 34989413, 29301450, 58036229, 5043010, 45112597, 27519978, 98127546, 13203964, 7594154 ], side: [] } }
 experiments: {}
 deck_revision_template:
   deck_id: null
